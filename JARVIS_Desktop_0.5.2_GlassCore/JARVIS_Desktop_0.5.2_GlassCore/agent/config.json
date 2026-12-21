@@ -1,0 +1,1 @@
+{"KoboldCppUrl":"http://127.0.0.1:5001/v1/chat/completions","ApiKey":"","RequestTimeoutMs":800000,"MaxTokens":30,"HistoryMessages":2,"AutoRunNotepad":true,"SpeechEnabled":true,"SpeechVoice":"Aleksandr-hq","SpeechRate":3,"SpeechVolume":100,"PreferredMicrophone":"Микрофон (SHUNCCM)","PreferredMicrophoneIndex":2,"WakeWordEnabled":true}

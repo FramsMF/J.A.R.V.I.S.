@@ -1,0 +1,3 @@
+Extract the directory vosk-model-small-ru-0.22 here.
+Expected: ..\models\vosk-model-small-ru-0.22\am, conf, graph, ...
+See VOICE_INPUT_SETUP_RU.md in the project root.
