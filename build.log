@@ -1,0 +1,11 @@
+JARVIS Desktop 0.5.2 - Glass Core, orbital glow, speech/listening pulse, Vosk voice input
+Date: 21.12.2026 16:29:08,00
+Working directory: C:\AI\JARVIS_Desktop_0.5.2_GlassCore\JARVIS_Desktop_0.5.2_GlassCore\agent
+
+Compiler: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe
+System.Speech: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\System.Speech.dll
+Glass core asset: assets\jarvis_glass_core.png
+
+Compiler output:
+Program.cs(1858,26): error CS1501: Ни одна из перегрузок метода "ContainsSpeech" не принимает "1" аргументов
+VoiceInput.cs(421,28): (Местоположение символа относительно предыдущей ошибки)
