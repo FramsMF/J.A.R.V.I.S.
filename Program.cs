@@ -143,6 +143,9 @@ namespace JarvisDesktop
             LoadConfig();
             LoadMemory();
             BuildWindow();
+            // Запускаем локальный трекер дисциплины после создания интерфейса.
+            disciplineTracker = new DisciplineTracker(this);
+            disciplineTracker.Start();
             InitializeSpeech();
             AddMessage("JARVIS", "Здравствуйте. Я готов к работе. Режим ожидания обращения «Джарвис» можно включить внизу окна. Голос обрабатывается локально.", AccentColor);
             if (!speechAvailable)
@@ -2812,6 +2815,15 @@ namespace JarvisDesktop
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            try
+            {
+                if (disciplineTracker != null)
+                {
+                    disciplineTracker.Dispose();
+                    disciplineTracker = null;
+                }
+            }
+            catch { }
             try
             {
                 voiceStopRequested = true;
