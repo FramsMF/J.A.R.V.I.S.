@@ -127,6 +127,8 @@ namespace JarvisDesktop
         private Button testVoiceButton;
         private volatile bool busy;
         private OrbitalVisualizer orbVisualizer;
+        private DisciplineTracker disciplineTracker;
+        private System.Windows.Forms.Timer disciplineTimer;
 
         // История скрыта по умолчанию. Узкая зона слева раскрывает её при наведении.
         // Поле ввода остаётся постоянно видимым внизу окна.
@@ -241,13 +243,18 @@ namespace JarvisDesktop
 
             FlowLayoutPanel headerActions = new FlowLayoutPanel();
             headerActions.Dock = DockStyle.Right;
-            headerActions.Width = 500;
+            headerActions.Width = 600;
             headerActions.FlowDirection = FlowDirection.RightToLeft;
             headerActions.WrapContents = false;
             headerActions.Padding = new Padding(0, 9, 0, 0);
             headerActions.Margin = new Padding(0);
             headerActions.BackColor = header.BackColor;
             header.Controls.Add(headerActions);
+
+            Button disciplineButton = MakeButton("Дисциплина", Color.FromArgb(35, 91, 75), 92);
+            disciplineButton.Height = 34;
+            disciplineButton.Click += delegate { if (disciplineTracker != null) disciplineTracker.ShowCalendar(); };
+            headerActions.Controls.Add(disciplineButton);
 
             settingsButton = MakeButton("Настройки", Color.FromArgb(31, 54, 78), 82);
             settingsButton.Height = 34;

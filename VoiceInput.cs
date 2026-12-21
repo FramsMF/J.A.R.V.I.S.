@@ -123,9 +123,7 @@ namespace JarvisDesktop
         private const uint WaitTimeout = 258;
         private const int BufferBytes = 8192;
         private const int BufferCount = 4;
-        // Lower thresholds for quiet USB webcam microphones such as SHUNCCM.
-        private const double SpeechStartRms = 70.0;
-        private const double SpeechContinueRms = 45.0;
+        // Порог остаётся низким для тихих USB-микрофонов SHUNCCM.
         private const double SpeechPresenceRms = 50.0;
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -347,20 +345,20 @@ namespace JarvisDesktop
                         byte[] chunk = new byte[bytesRecorded];
                         Marshal.Copy(h.lpData, chunk, 0, bytesRecorded);
                         audio.Write(chunk, 0, chunk.Length);
-                        double rms = CalculateRms(chunk);
-                        if (rms >= SpeechStartRms)
+                        // Громкость сама по себе больше не запускает распознавание:
+                        // музыка остаётся слышна микрофону, но её энергетические пики
+                        // не должны автоматически считаться началом фразы.
+                        bool speechLike = LooksLikeSpeech(chunk, selectedRate);
+                        if (speechLike)
                         {
                             speechStarted = true;
                             quietMilliseconds = 0;
                         }
-                        else if (speechStarted && rms < SpeechContinueRms)
-                        {
-                            quietMilliseconds += chunkMilliseconds;
-                        }
                         else if (speechStarted)
                         {
-                            // Softer syllables and consonants should not split one phrase.
-                            quietMilliseconds = 0;
+                            // Считаем паузу по отсутствию речеподобных кадров, а не по
+                            // общей громкости: фоновая музыка не удерживает запись открытой.
+                            quietMilliseconds += chunkMilliseconds;
                         }
 
                         // Не изменяем WAVEHDR.dwFlags и не переписываем всю структуру.
@@ -417,27 +415,58 @@ namespace JarvisDesktop
             }
         }
 
-        // Быстрая проверка энергии по коротким окнам: не отправляем тишину
-        // в Vosk каждые 12 секунд в режиме постоянного ожидания.
-        public static bool ContainsSpeech(byte[] audio)
+        // Предварительный лёгкий VAD для слабого CPU (Core 2 Duo / Windows 7).
+        // Это эвристика по коротким кадрам: RMS + частота переходов через ноль.
+        // Она не меняет сигнал и не регулирует громкость микрофона.
+        public static bool ContainsSpeech(byte[] audio, int sampleRate)
         {
-            if (audio == null || audio.Length < 2048) return false;
-            const int windowBytes = 2048;
-            for (int offset = 0; offset + 1 < audio.Length; offset += windowBytes)
+            return LooksLikeSpeech(audio, sampleRate);
+        }
+
+        private static bool LooksLikeSpeech(byte[] audio, int sampleRate)
+        {
+            if (audio == null || audio.Length < 2 || sampleRate <= 0) return false;
+
+            int samplesPerFrame = Math.Max(80, sampleRate / 50); // около 20 мс
+            int totalSamples = audio.Length / 2;
+            int activeFrames = 0;
+            int speechLikeFrames = 0;
+            int evaluatedFrames = 0;
+
+            for (int offset = 0; offset + 1 < totalSamples; offset += samplesPerFrame)
             {
-                int length = Math.Min(windowBytes, audio.Length - offset);
-                if (length < 512) continue;
-                double sum = 0;
-                int count = 0;
-                for (int i = offset; i + 1 < offset + length; i += 2)
+                int count = Math.Min(samplesPerFrame, totalSamples - offset);
+                if (count < samplesPerFrame / 2) continue;
+
+                double sumSquares = 0;
+                int crossings = 0;
+                short previous = BitConverter.ToInt16(audio, offset * 2);
+                for (int i = 0; i < count; i++)
                 {
-                    short sample = BitConverter.ToInt16(audio, i);
-                    sum += (double)sample * sample;
-                    count++;
+                    short sample = BitConverter.ToInt16(audio, (offset + i) * 2);
+                    sumSquares += (double)sample * sample;
+                    if ((sample >= 0 && previous < 0) || (sample < 0 && previous >= 0)) crossings++;
+                    previous = sample;
                 }
-                if (count > 0 && Math.Sqrt(sum / count) >= SpeechPresenceRms) return true;
+
+                double rms = Math.Sqrt(sumSquares / count);
+                double zeroCrossingRate = count > 1 ? crossings / (double)(count - 1) : 0;
+                evaluatedFrames++;
+                if (rms >= SpeechPresenceRms) activeFrames++;
+
+                // Речь обычно имеет не только энергию, но и характерную смену
+                // voiced/unvoiced кадров. Границы широкие, чтобы не отрезать тихий голос.
+                if (rms >= SpeechPresenceRms && zeroCrossingRate >= 0.003 && zeroCrossingRate <= 0.42)
+                    speechLikeFrames++;
+
             }
-            return false;
+
+            if (evaluatedFrames == 0) return false;
+            // Для коротких WinMM-буферов нужны минимум два подходящих кадра.
+            // Для длинной записи дополнительно требуем, чтобы подходящие кадры
+            // составляли заметную долю активного звука.
+            int required = evaluatedFrames <= 5 ? 2 : Math.Max(2, (int)Math.Ceiling(evaluatedFrames * 0.12));
+            return speechLikeFrames >= required && activeFrames >= required;
         }
 
         public static double GetRms(byte[] audio)
