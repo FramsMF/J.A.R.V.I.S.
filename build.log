@@ -1,5 +1,5 @@
 JARVIS Desktop 0.5.4 - Ambient + Discipline
-Date: 23.12.2026 16:19:04,05
+Date: 23.12.2026 16:52:31,03
 Working directory: C:\AI\JARVIS_Desktop_0.5.2_GlassCore\JARVIS_Desktop_0.5.2_GlassCore\agent
 
 Compiler: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe
@@ -7,4 +7,6 @@ System.Speech: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\System.Speech
 Glass core asset: assets\jarvis_glass_core.png
 
 Compiler output:
-Program.cs(84,33): error CS0677: "JarvisDesktop.MainForm.soundMonitorLevel": поле с модификатором volatile не может иметь тип "double"
+Program.cs(3299,21): error CS0103: Имя "soundMonitorTimer" отсутствует в текущем контексте
+Program.cs(3301,21): error CS0103: Имя "soundMonitorTimer" отсутствует в текущем контексте
+Program.cs(3302,21): error CS0103: Имя "soundMonitorTimer" отсутствует в текущем контексте
