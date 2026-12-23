@@ -7513,3 +7513,236 @@
 2026-12-23 15:04:01 Wake listener услышал: со счётом какой ты молоке
 2026-12-23 15:04:09 Wake listener: audioBytes=770048; sampleRate=48000; RMS=196.9
 2026-12-23 15:04:11 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:04:19 Wake listener: audioBytes=770048; sampleRate=48000; RMS=181.0
+2026-12-23 15:04:23 Wake listener услышал: ок
+2026-12-23 15:04:31 Wake listener: audioBytes=770048; sampleRate=48000; RMS=167.2
+2026-12-23 15:04:33 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:04:45 Wake listener: audioBytes=770048; sampleRate=48000; RMS=116.7
+2026-12-23 15:04:55 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:05:05 Wake listener: audioBytes=770048; sampleRate=48000; RMS=101.8
+2026-12-23 15:05:08 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:05:17 Wake listener: audioBytes=770048; sampleRate=48000; RMS=151.3
+2026-12-23 15:05:19 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:05:27 Wake listener: audioBytes=770048; sampleRate=48000; RMS=172.2
+2026-12-23 15:05:29 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:05:37 Wake listener: audioBytes=770048; sampleRate=48000; RMS=155.5
+2026-12-23 15:05:39 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:05:47 Wake listener: audioBytes=770048; sampleRate=48000; RMS=153.6
+2026-12-23 15:05:49 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:05:57 Wake listener: audioBytes=770048; sampleRate=48000; RMS=164.5
+2026-12-23 15:05:58 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:06:07 Wake listener: audioBytes=770048; sampleRate=48000; RMS=159.2
+2026-12-23 15:06:09 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:06:17 Wake listener: audioBytes=770048; sampleRate=48000; RMS=153.5
+2026-12-23 15:06:18 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:06:26 Wake listener: audioBytes=770048; sampleRate=48000; RMS=146.2
+2026-12-23 15:06:28 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:06:36 Wake listener: audioBytes=770048; sampleRate=48000; RMS=146.4
+2026-12-23 15:06:37 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:06:46 Wake listener: audioBytes=770048; sampleRate=48000; RMS=139.2
+2026-12-23 15:06:47 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:06:55 Wake listener: audioBytes=770048; sampleRate=48000; RMS=141.0
+2026-12-23 15:06:57 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:07:05 Wake listener: audioBytes=770048; sampleRate=48000; RMS=138.6
+2026-12-23 15:07:07 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:07:15 Wake listener: audioBytes=770048; sampleRate=48000; RMS=144.9
+2026-12-23 15:07:16 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:07:24 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.7
+2026-12-23 15:07:26 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:07:34 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.3
+2026-12-23 15:07:35 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:07:44 Wake listener: audioBytes=770048; sampleRate=48000; RMS=143.5
+2026-12-23 15:07:45 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:07:53 Wake listener: audioBytes=770048; sampleRate=48000; RMS=159.4
+2026-12-23 15:07:55 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:08:03 Wake listener: audioBytes=770048; sampleRate=48000; RMS=145.3
+2026-12-23 15:08:04 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:08:13 Wake listener: audioBytes=770048; sampleRate=48000; RMS=139.4
+2026-12-23 15:08:14 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:08:22 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.4
+2026-12-23 15:08:24 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:08:32 Wake listener: audioBytes=770048; sampleRate=48000; RMS=165.9
+2026-12-23 15:08:34 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:08:42 Wake listener: audioBytes=770048; sampleRate=48000; RMS=156.5
+2026-12-23 15:08:44 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:08:52 Wake listener: audioBytes=770048; sampleRate=48000; RMS=145.4
+2026-12-23 15:08:53 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:09:02 Wake listener: audioBytes=770048; sampleRate=48000; RMS=140.2
+2026-12-23 15:09:04 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:09:13 Wake listener: audioBytes=770048; sampleRate=48000; RMS=142.9
+2026-12-23 15:09:14 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:09:23 Wake listener: audioBytes=770048; sampleRate=48000; RMS=159.5
+2026-12-23 15:09:24 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:09:32 Wake listener: audioBytes=770048; sampleRate=48000; RMS=204.6
+2026-12-23 15:09:34 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:09:42 Wake listener: audioBytes=770048; sampleRate=48000; RMS=142.0
+2026-12-23 15:09:43 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:09:52 Wake listener: audioBytes=770048; sampleRate=48000; RMS=146.5
+2026-12-23 15:09:53 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:10:01 Wake listener: audioBytes=770048; sampleRate=48000; RMS=194.8
+2026-12-23 15:10:03 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:10:11 Wake listener: audioBytes=770048; sampleRate=48000; RMS=186.8
+2026-12-23 15:10:13 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:10:21 Wake listener: audioBytes=770048; sampleRate=48000; RMS=169.3
+2026-12-23 15:10:23 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:10:31 Wake listener: audioBytes=770048; sampleRate=48000; RMS=160.6
+2026-12-23 15:10:33 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:10:41 Wake listener: audioBytes=770048; sampleRate=48000; RMS=149.3
+2026-12-23 15:10:42 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:10:51 Wake listener: audioBytes=770048; sampleRate=48000; RMS=157.7
+2026-12-23 15:10:52 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:11:00 Wake listener: audioBytes=770048; sampleRate=48000; RMS=160.8
+2026-12-23 15:11:02 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:11:10 Wake listener: audioBytes=770048; sampleRate=48000; RMS=155.5
+2026-12-23 15:11:12 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:11:20 Wake listener: audioBytes=770048; sampleRate=48000; RMS=286.4
+2026-12-23 15:11:21 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:11:29 Wake listener: audioBytes=770048; sampleRate=48000; RMS=141.4
+2026-12-23 15:11:31 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:11:39 Wake listener: audioBytes=770048; sampleRate=48000; RMS=234.1
+2026-12-23 15:11:40 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:11:49 Wake listener: audioBytes=770048; sampleRate=48000; RMS=142.2
+2026-12-23 15:11:50 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:11:58 Wake listener: audioBytes=770048; sampleRate=48000; RMS=142.9
+2026-12-23 15:12:00 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:12:08 Wake listener: audioBytes=770048; sampleRate=48000; RMS=159.8
+2026-12-23 15:12:09 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:12:18 Wake listener: audioBytes=770048; sampleRate=48000; RMS=146.3
+2026-12-23 15:12:19 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:12:28 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.9
+2026-12-23 15:12:29 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:12:38 Wake listener: audioBytes=770048; sampleRate=48000; RMS=191.6
+2026-12-23 15:12:39 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:12:47 Wake listener: audioBytes=770048; sampleRate=48000; RMS=160.0
+2026-12-23 15:12:49 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:12:57 Wake listener: audioBytes=770048; sampleRate=48000; RMS=153.3
+2026-12-23 15:12:58 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:13:07 Wake listener: audioBytes=770048; sampleRate=48000; RMS=150.4
+2026-12-23 15:13:08 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:13:16 Wake listener: audioBytes=770048; sampleRate=48000; RMS=204.0
+2026-12-23 15:13:18 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:13:26 Wake listener: audioBytes=770048; sampleRate=48000; RMS=151.2
+2026-12-23 15:13:27 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:13:36 Wake listener: audioBytes=770048; sampleRate=48000; RMS=148.5
+2026-12-23 15:13:37 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:13:45 Wake listener: audioBytes=770048; sampleRate=48000; RMS=152.6
+2026-12-23 15:13:47 Wake listener услышал: так
+2026-12-23 15:13:56 Wake listener: audioBytes=770048; sampleRate=48000; RMS=152.0
+2026-12-23 15:13:57 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:14:05 Wake listener: audioBytes=770048; sampleRate=48000; RMS=145.9
+2026-12-23 15:14:07 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:14:15 Wake listener: audioBytes=770048; sampleRate=48000; RMS=144.9
+2026-12-23 15:14:16 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:14:25 Wake listener: audioBytes=770048; sampleRate=48000; RMS=138.5
+2026-12-23 15:14:26 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:14:34 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.6
+2026-12-23 15:14:36 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:14:44 Wake listener: audioBytes=770048; sampleRate=48000; RMS=141.4
+2026-12-23 15:14:45 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:14:53 Wake listener: audioBytes=770048; sampleRate=48000; RMS=146.1
+2026-12-23 15:14:55 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:15:03 Wake listener: audioBytes=770048; sampleRate=48000; RMS=154.5
+2026-12-23 15:15:04 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:15:13 Wake listener: audioBytes=770048; sampleRate=48000; RMS=150.4
+2026-12-23 15:15:16 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:15:26 Wake listener: audioBytes=770048; sampleRate=48000; RMS=157.7
+2026-12-23 15:15:29 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:15:40 Wake listener: audioBytes=761856; sampleRate=48000; RMS=139.8
+2026-12-23 15:15:42 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:15:51 Wake listener: audioBytes=770048; sampleRate=48000; RMS=248.1
+2026-12-23 15:15:52 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:16:01 Wake listener: audioBytes=770048; sampleRate=48000; RMS=259.4
+2026-12-23 15:16:02 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:16:10 Wake listener: audioBytes=770048; sampleRate=48000; RMS=177.7
+2026-12-23 15:16:12 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:16:14 Загружено заметок памяти: 2
+2026-12-23 15:16:14 Локальный голос подключён: Aleksandr-hq
+2026-12-23 15:16:21 Wake listener: audioBytes=770048; sampleRate=48000; RMS=207.1
+2026-12-23 15:16:23 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:16:33 Wake listener: устройство записи №2 — Микрофон (SHUNCCM)
+2026-12-23 15:16:33 Wake listener: audioBytes=770048; sampleRate=48000; RMS=128.9
+2026-12-23 15:16:39 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:16:41 Wake listener: audioBytes=770048; sampleRate=48000; RMS=103.2
+2026-12-23 15:16:44 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:16:52 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:16:59 Wake listener: audioBytes=753664; sampleRate=48000; RMS=84.5
+2026-12-23 15:17:01 Wake listener: audioBytes=770048; sampleRate=48000; RMS=78.5
+2026-12-23 15:17:04 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:17:06 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:17:15 Wake listener: audioBytes=737280; sampleRate=48000; RMS=212.0
+2026-12-23 15:17:16 Wake listener: audioBytes=770048; sampleRate=48000; RMS=208.3
+2026-12-23 15:17:19 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:17:19 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:17:30 Wake listener: audioBytes=761856; sampleRate=48000; RMS=288.7
+2026-12-23 15:17:31 Wake listener: audioBytes=753664; sampleRate=48000; RMS=289.7
+2026-12-23 15:17:37 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:17:42 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:17:48 Wake listener: audioBytes=753664; sampleRate=48000; RMS=87.0
+2026-12-23 15:17:52 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:17:52 Wake listener: audioBytes=770048; sampleRate=48000; RMS=81.2
+2026-12-23 15:17:55 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:18:02 Wake listener: audioBytes=770048; sampleRate=48000; RMS=158.9
+2026-12-23 15:18:04 Wake listener: audioBytes=770048; sampleRate=48000; RMS=88.0
+2026-12-23 15:18:06 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:18:07 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:18:14 Загружено заметок памяти: 2
+2026-12-23 15:18:15 Локальный голос подключён: Aleksandr-hq
+2026-12-23 15:18:20 Wake listener: устройство записи №2 — Микрофон (SHUNCCM)
+2026-12-23 15:18:38 Загружено заметок памяти: 2
+2026-12-23 15:18:38 Локальный голос подключён: Aleksandr-hq
+2026-12-23 15:18:41 Wake listener: устройство записи №2 — Микрофон (SHUNCCM)
+2026-12-23 15:18:49 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.5
+2026-12-23 15:18:51 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:18:59 Wake listener: audioBytes=770048; sampleRate=48000; RMS=144.6
+2026-12-23 15:19:01 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:19:09 Wake listener: audioBytes=770048; sampleRate=48000; RMS=139.1
+2026-12-23 15:19:10 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:19:19 Wake listener: audioBytes=770048; sampleRate=48000; RMS=149.7
+2026-12-23 15:19:21 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:19:29 Wake listener: audioBytes=770048; sampleRate=48000; RMS=192.8
+2026-12-23 15:19:30 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:19:39 Wake listener: audioBytes=770048; sampleRate=48000; RMS=118.2
+2026-12-23 15:19:41 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:19:49 Wake listener: audioBytes=770048; sampleRate=48000; RMS=162.7
+2026-12-23 15:19:51 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:19:59 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.7
+2026-12-23 15:20:00 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:20:08 Wake listener: audioBytes=770048; sampleRate=48000; RMS=152.2
+2026-12-23 15:20:10 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:20:18 Wake listener: audioBytes=770048; sampleRate=48000; RMS=154.7
+2026-12-23 15:20:19 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:20:28 Wake listener: audioBytes=770048; sampleRate=48000; RMS=154.8
+2026-12-23 15:20:29 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:20:37 Wake listener: audioBytes=770048; sampleRate=48000; RMS=149.2
+2026-12-23 15:20:39 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:20:47 Wake listener: audioBytes=770048; sampleRate=48000; RMS=146.9
+2026-12-23 15:20:49 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:20:57 Wake listener: audioBytes=770048; sampleRate=48000; RMS=145.7
+2026-12-23 15:20:58 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:21:07 Wake listener: audioBytes=770048; sampleRate=48000; RMS=141.8
+2026-12-23 15:21:08 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:21:16 Wake listener: audioBytes=770048; sampleRate=48000; RMS=151.8
+2026-12-23 15:21:18 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:21:26 Wake listener: audioBytes=770048; sampleRate=48000; RMS=148.2
+2026-12-23 15:21:27 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:21:36 Wake listener: audioBytes=770048; sampleRate=48000; RMS=153.7
+2026-12-23 15:21:37 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:21:45 Wake listener: audioBytes=770048; sampleRate=48000; RMS=150.4
+2026-12-23 15:21:47 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:21:55 Wake listener: audioBytes=770048; sampleRate=48000; RMS=417.9
+2026-12-23 15:21:57 Wake listener услышал: тарас открой календарь
+2026-12-23 15:22:05 Wake listener: audioBytes=770048; sampleRate=48000; RMS=145.9
+2026-12-23 15:22:07 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:22:15 Wake listener: audioBytes=770048; sampleRate=48000; RMS=427.3
+2026-12-23 15:22:17 Wake listener услышал: джарвис открой календарь
+2026-12-23 15:22:17 Голосовая/текстовая команда календаря дисциплины обработана локально: открой календарь
+2026-12-23 15:22:28 Wake listener: audioBytes=770048; sampleRate=48000; RMS=157.5
+2026-12-23 15:22:29 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:22:38 Wake listener: audioBytes=770048; sampleRate=48000; RMS=178.0
+2026-12-23 15:22:39 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:22:48 Wake listener: audioBytes=770048; sampleRate=48000; RMS=157.1
+2026-12-23 15:22:49 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:22:57 Wake listener: audioBytes=770048; sampleRate=48000; RMS=230.4
+2026-12-23 15:22:59 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:23:08 Wake listener: audioBytes=770048; sampleRate=48000; RMS=141.3
+2026-12-23 15:23:10 Wake listener: Vosk не распознал речь в полученном аудио.
