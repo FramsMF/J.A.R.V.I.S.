@@ -7446,3 +7446,20 @@
 2026-12-23 14:52:09 Wake listener: Vosk не распознал речь в полученном аудио.
 2026-12-23 14:52:18 Wake listener: audioBytes=770048; sampleRate=48000; RMS=150.4
 2026-12-23 14:52:19 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 14:54:01 Загружено заметок памяти: 2
+2026-12-23 14:54:02 Локальный голос подключён: Aleksandr-hq
+2026-12-23 14:54:04 Wake listener: устройство записи №2 — Микрофон (SHUNCCM)
+2026-12-23 14:54:12 Wake listener: audioBytes=770048; sampleRate=48000; RMS=195.4
+2026-12-23 14:54:13 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 14:54:22 Wake listener: audioBytes=770048; sampleRate=48000; RMS=164.0
+2026-12-23 14:54:23 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 14:54:31 Wake listener: audioBytes=770048; sampleRate=48000; RMS=264.7
+2026-12-23 14:54:33 Wake listener услышал: дела
+2026-12-23 14:54:41 Wake listener: audioBytes=770048; sampleRate=48000; RMS=156.9
+2026-12-23 14:54:43 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 14:54:51 Wake listener: audioBytes=770048; sampleRate=48000; RMS=144.3
+2026-12-23 14:54:53 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 14:55:01 Wake listener: audioBytes=770048; sampleRate=48000; RMS=139.0
+2026-12-23 14:55:02 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 14:55:11 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.0
+2026-12-23 14:55:12 Wake listener: Vosk не распознал речь в полученном аудио.
