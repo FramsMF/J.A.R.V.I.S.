@@ -79,6 +79,14 @@ namespace JarvisDesktop
         private IntPtr voskModelHandle = IntPtr.Zero;
         private readonly object voskModelLock = new object();
         private readonly SoundEventDetector soundEventDetector = new SoundEventDetector();
+        private Panel soundMonitorPanel;
+        private System.Windows.Forms.Timer soundMonitorTimer;
+        private volatile float soundMonitorLevel;
+        private readonly object pendingSoundLock = new object();
+        private byte[] pendingSoundSample;
+        private int pendingSoundSampleRate;
+        private bool waitingForSoundLabel;
+
 
         // Локальный синтез речи через SAPI 5 (RHVoice). Никакие аудиоданные
         // не отправляются в интернет; используется установленный в Windows голос.
@@ -312,6 +320,40 @@ namespace JarvisDesktop
             orbVisualizer = new OrbitalVisualizer();
             orbVisualizer.Dock = DockStyle.Fill;
             stage.Controls.Add(orbVisualizer);
+
+            soundMonitorPanel = new Panel();
+            soundMonitorPanel.Size = new Size(238, 78);
+            soundMonitorPanel.Location = new Point(Math.Max(12, stage.ClientSize.Width - 252), 12);
+            soundMonitorPanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            soundMonitorPanel.BackColor = Color.FromArgb(190, 8, 24, 40);
+            soundMonitorPanel.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (Pen border = new Pen(Color.FromArgb(65, 132, 174), 1F))
+                    e.Graphics.DrawRectangle(border, 0, 0, soundMonitorPanel.Width - 1, soundMonitorPanel.Height - 1);
+                using (Font titleFont = new Font("Segoe UI", 7F, FontStyle.Bold))
+                using (SolidBrush titleBrush = new SolidBrush(Color.FromArgb(150, 205, 226)))
+                    e.Graphics.DrawString("MIC INPUT  /  УРОВЕНЬ ЗВУКА", titleFont, titleBrush, 9, 7);
+                double level = Math.Max(0, Math.Min(1, soundMonitorLevel));
+                for (int i = 0; i < 28; i++)
+                {
+                    double wave = level * (0.35 + 0.65 * Math.Abs(Math.Sin(i * 0.72 + DateTime.Now.Millisecond / 180.0)));
+                    int h = 4 + (int)(wave * 30);
+                    int x = 10 + i * 7;
+                    using (Pen bar = new Pen(Color.FromArgb(65 + (int)(level * 150), 66, 190, 225), 3F))
+                        e.Graphics.DrawLine(bar, x, 65, x, 65 - h);
+                }
+            };
+            stage.Controls.Add(soundMonitorPanel);
+            soundMonitorPanel.BringToFront();
+            soundMonitorTimer = new System.Windows.Forms.Timer();
+            soundMonitorTimer.Interval = 90;
+            soundMonitorTimer.Tick += delegate
+            {
+                if (soundMonitorPanel != null && !soundMonitorPanel.IsDisposed)
+                    soundMonitorPanel.Invalidate();
+            };
+            soundMonitorTimer.Start();
 
             chatPanel = new Panel();
             chatPanel.BackColor = Color.FromArgb(7, 18, 33);
@@ -758,10 +800,85 @@ namespace JarvisDesktop
             }
             return true;
         }
+        private void UpdateSoundMonitor(double rms)
+        {
+            soundMonitorLevel = (float)Math.Max(0, Math.Min(1, rms / 1800.0));
+        }
+
+        private void SavePendingSoundSample(string label)
+        {
+            byte[] sample;
+            int rate;
+            lock (pendingSoundLock)
+            {
+                sample = pendingSoundSample;
+                rate = pendingSoundSampleRate;
+                pendingSoundSample = null;
+                waitingForSoundLabel = false;
+            }
+            if (sample == null || sample.Length < 2 || rate <= 0)
+                throw new InvalidOperationException("Аудиофрагмент не найден. Дождитесь следующего обнаруженного звука.");
+            string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sound-library");
+            if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
+            string safe = Regex.Replace(label.Trim(), @"[^а-яА-ЯёЁa-zA-Z0-9 _-]", "");
+            safe = Regex.Replace(safe, @"\s+", "_").Trim('_');
+            if (safe.Length > 40) safe = safe.Substring(0, 40);
+            if (safe.Length == 0) safe = "sound";
+            string baseName = safe + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            string wavPath = Path.Combine(folder, baseName + ".wav");
+            string infoPath = Path.Combine(folder, baseName + ".txt");
+            using (FileStream stream = new FileStream(wavPath, FileMode.CreateNew, FileAccess.Write))
+            using (BinaryWriter writer = new BinaryWriter(stream))
+            {
+                writer.Write(Encoding.ASCII.GetBytes("RIFF"));
+                writer.Write(36 + sample.Length);
+                writer.Write(Encoding.ASCII.GetBytes("WAVE"));
+                writer.Write(Encoding.ASCII.GetBytes("fmt "));
+                writer.Write(16);
+                writer.Write((short)1);
+                writer.Write((short)1);
+                writer.Write(rate);
+                writer.Write(rate * 2);
+                writer.Write((short)2);
+                writer.Write((short)16);
+                writer.Write(Encoding.ASCII.GetBytes("data"));
+                writer.Write(sample.Length);
+                writer.Write(sample);
+            }
+            File.WriteAllText(infoPath, "Название: " + label.Trim() + Environment.NewLine +
+                "Дата: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + Environment.NewLine +
+                "Частота: " + rate + " Hz" + Environment.NewLine, Encoding.UTF8);
+            Log("Сохранён пример звука: " + wavPath);
+        }
+
         private void SendMessage()
         {
             string text = inputBox.Text.Trim();
             if (busy || text.Length == 0) return;
+
+            bool saveSoundLabel = false;
+            lock (pendingSoundLock) saveSoundLabel = waitingForSoundLabel;
+            if (saveSoundLabel)
+            {
+                AddMessage("ВЫ", text, Color.FromArgb(114, 202, 242));
+                inputBox.Clear();
+                try
+                {
+                    SavePendingSoundSample(text);
+                    string savedReply = "Понял. Сохранил пример звука «" + text + "» в локальную библиотеку звуков.";
+                    AddMessage("JARVIS", savedReply, AccentColor);
+                    SpeakReply(savedReply);
+                    AddToConversationHistory("user", text);
+                    AddToConversationHistory("assistant", savedReply);
+                }
+                catch (Exception ex)
+                {
+                    string errorReply = "Не удалось сохранить пример звука: " + ex.Message;
+                    AddMessage("JARVIS", errorReply, Color.FromArgb(235, 150, 130));
+                    Log(errorReply);
+                }
+                return;
+            }
 
                         string disciplineReply;
             if (TryHandleDisciplineCommand(text, out disciplineReply))
@@ -1914,7 +2031,7 @@ namespace JarvisDesktop
                     int capturedRate;
                     // Один длинный сеанс захвата удерживает микрофон открытым большую часть времени.
                     // При обычной фразе запись завершается после паузы; при тишине — через 30 секунд.
-                    byte[] captured = WaveInCapture.Record(deviceId, delegate { return wakeStopRequested; }, 8, out capturedRate);
+                    byte[] captured = WaveInCapture.Record(deviceId, delegate { return wakeStopRequested; }, 8, out capturedRate, delegate(double level) { UpdateSoundMonitor(level); });
                     if (wakeStopRequested) break;
                     double audioRms = WaveInCapture.GetRms(captured);
                     Log("Wake listener: audioBytes=" + (captured == null ? 0 : captured.Length) +
@@ -1929,8 +2046,14 @@ namespace JarvisDesktop
                             {
                                 if (!IsDisposed && !busy && !assistantSpeaking)
                                 {
-                                    AddMessage("JARVIS", ambientEvent, AccentColor);
-                                    SetStatus("Обнаружен резкий звук", true, false);
+                                    lock (pendingSoundLock)
+                                    {
+                                        pendingSoundSample = captured;
+                                        pendingSoundSampleRate = capturedRate;
+                                        waitingForSoundLabel = true;
+                                    }
+                                    AddMessage("JARVIS", ambientEvent + " Что это было? Назови звук, и я сохраню этот аудиопример в локальную библиотеку.", AccentColor);
+                                    SetStatus("Жду название звука", true, false);
                                 }
                             }));
                         }
@@ -3172,6 +3295,11 @@ namespace JarvisDesktop
                 {
                     animationTimer.Stop();
                     animationTimer.Dispose();
+                }
+                if (soundMonitorTimer != null)
+                {
+                    soundMonitorTimer.Stop();
+                    soundMonitorTimer.Dispose();
                 }
                 if (glassCore != null)
                 {
