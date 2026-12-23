@@ -165,7 +165,7 @@ namespace JarvisDesktop
 
         private void CheckSchedule()
         {
-            if (disposed || owner.IsDisposed || owner.WindowState == FormWindowState.Minimized) return;
+            if (disposed || owner.IsDisposed) return;
             DateTime now=DateTime.Now;
             if(now.Hour>=21 && lastEvening.Date!=now.Date)
             {
@@ -184,14 +184,17 @@ namespace JarvisDesktop
 
         private void ScheduleNext()
         {
-            int hours=random.Next(3,6); // минимум три часа, случайное окно 3–5 часов
-            nextCheck=DateTime.Now.AddHours(hours).AddMinutes(random.Next(0,60));
-            if(nextCheck.Hour>=21) nextCheck=DateTime.Today.AddDays(1).AddHours(9).AddMinutes(random.Next(0,120));
+            nextCheck=DateTime.Now.AddHours(3);
+            if(nextCheck.Hour>=21)
+                nextCheck=DateTime.Today.AddDays(1).AddHours(9).AddMinutes(random.Next(0,31));
         }
 
         private void AskNow()
         {
-            using(ActivityPrompt prompt=new ActivityPrompt("Чем ты сейчас занята?"))
+            if(owner.WindowState == FormWindowState.Minimized)
+                owner.WindowState = FormWindowState.Normal;
+            owner.Activate();
+            using(ActivityPrompt prompt=new ActivityPrompt("Как прошли последние несколько часов? Чем ты занималась?"))
             {
                 if(prompt.ShowDialog(owner)==DialogResult.OK) RegisterAnswer(prompt.Answer,false);
             }

@@ -78,6 +78,7 @@ namespace JarvisDesktop
         private bool wakeArmedWeakAlias;
         private IntPtr voskModelHandle = IntPtr.Zero;
         private readonly object voskModelLock = new object();
+        private readonly SoundEventDetector soundEventDetector = new SoundEventDetector();
 
         // Локальный синтез речи через SAPI 5 (RHVoice). Никакие аудиоданные
         // не отправляются в интернет; используется установленный в Windows голос.
@@ -1858,8 +1859,26 @@ namespace JarvisDesktop
                     double audioRms = WaveInCapture.GetRms(captured);
                     Log("Wake listener: audioBytes=" + (captured == null ? 0 : captured.Length) +
                         "; sampleRate=" + capturedRate + "; RMS=" + audioRms.ToString("0.0", CultureInfo.InvariantCulture));
-                    if (!WaveInCapture.ContainsSpeech(captured))
+                    if (!WaveInCapture.ContainsSpeech(captured, capturedRate))
                     {
+                        string ambientEvent = soundEventDetector.Analyze(captured, capturedRate);
+                        if (!String.IsNullOrEmpty(ambientEvent))
+                        {
+                            Log("Обнаружено звуковое событие: " + ambientEvent);
+                            try
+                            {
+                                BeginInvoke(new Action(delegate
+                                {
+                                    if (!IsDisposed && !busy && !assistantSpeaking)
+                                    {
+                                        AddMessage("JARVIS", ambientEvent, AccentColor);
+                                        SetStatus("Обнаружен резкий звук", true, false);
+                                    }
+                                }));
+                            }
+                            catch { }
+                        }
+
                         if (DateTime.UtcNow > wakeArmedUntilUtc)
                         {
                             wakeArmedUntilUtc = DateTime.MinValue;

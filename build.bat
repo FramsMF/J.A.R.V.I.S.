@@ -69,7 +69,7 @@ if not exist "%~dp0VoiceInput.cs" (
   exit /b 1
 )
 
-"%CSC%" /nologo /target:winexe /platform:anycpu /out:"%OUT%" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll %SPEECHREF% "%~dp0Program.cs" "%~dp0VoiceInput.cs" "%~dp0DisciplineTracker.cs" >>"%LOG%" 2>&1
+"%CSC%" /nologo /target:winexe /platform:anycpu /out:"%OUT%" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll %SPEECHREF% "%~dp0Program.cs" "%~dp0VoiceInput.cs" "%~dp0DisciplineTracker.cs" "%~dp0SoundEventDetector.cs" >>"%LOG%" 2>&1
 set "BUILD_RESULT=%ERRORLEVEL%"
 
 if not "%BUILD_RESULT%"=="0" (
