@@ -1,5 +1,5 @@
 JARVIS Desktop 0.5.4 - Ambient + Discipline
-Date: 23.12.2026 15:16:10,50
+Date: 23.12.2026 15:18:35,42
 Working directory: C:\AI\JARVIS_Desktop_0.5.2_GlassCore\JARVIS_Desktop_0.5.2_GlassCore\agent
 
 Compiler: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe
@@ -10,4 +10,4 @@ Compiler output:
 Program.cs(61,22): warning CS0414: Поле "JarvisDesktop.MainForm.autoRunNotepad" назначено, однако его значение никогда не используется
 Program.cs(124,23): warning CS0649: Полю "JarvisDesktop.MainForm.dashboardConnectionLabel" нигде не присваивается значение, и оно обязательно содержит значение по умолчанию null
 Program.cs(132,44): warning CS0169: Поле "JarvisDesktop.MainForm.disciplineTimer" никогда не используется
-error CS0016: Не удалось произвести запись в выходной файл "c:\AI\JARVIS_Desktop_0.5.2_GlassCore\JARVIS_Desktop_0.5.2_GlassCore\agent\JARVIS.exe" -- "Процесс не может получить доступ к файлу, так как этот файл занят другим процессом. "
+SUCCESS: C:\AI\JARVIS_Desktop_0.5.2_GlassCore\JARVIS_Desktop_0.5.2_GlassCore\agent\JARVIS.exe
