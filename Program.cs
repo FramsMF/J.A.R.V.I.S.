@@ -161,7 +161,7 @@ namespace JarvisDesktop
 
         private void BuildWindow()
         {
-            Text = "J.A.R.V.I.S. — Orbital Glass Core 0.5.3 Wake Word";
+            Text = "J.A.R.V.I.S. — Orbital Glass Core 0.5.4 Ambient + Discipline";
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size(1160, 800);
             MinimumSize = new Size(1024, 640);
@@ -257,7 +257,23 @@ namespace JarvisDesktop
 
             Button disciplineButton = MakeButton("Дисциплина", Color.FromArgb(35, 91, 75), 92);
             disciplineButton.Height = 34;
-            disciplineButton.Click += delegate { if (disciplineTracker != null) disciplineTracker.ShowCalendar(); };
+            disciplineButton.Click += delegate
+            {
+                Log("Нажата кнопка Дисциплина.");
+                try
+                {
+                    if (disciplineTracker == null)
+                        throw new InvalidOperationException("Трекер дисциплины ещё не создан.");
+                    disciplineTracker.ShowCalendar();
+                    SetStatus("Календарь дисциплины открыт", true, false);
+                }
+                catch (Exception ex)
+                {
+                    Log("Ошибка кнопки Дисциплина: " + ex);
+                    MessageBox.Show(this, "Не удалось открыть календарь дисциплины:\r\n" + ex.Message,
+                        "JARVIS — Дисциплина", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            };
             headerActions.Controls.Add(disciplineButton);
 
             settingsButton = MakeButton("Настройки", Color.FromArgb(31, 54, 78), 82);
@@ -710,12 +726,56 @@ namespace JarvisDesktop
             return "http://127.0.0.1:5001/v1/models";
         }
 
+        private bool TryHandleDisciplineCommand(string request, out string reply)
+        {
+            reply = "";
+            if (String.IsNullOrWhiteSpace(request)) return false;
+            string normalized = request.ToLowerInvariant();
+            normalized = Regex.Replace(normalized, "[^а-яёa-z0-9 ]", " ");
+            normalized = Regex.Replace(normalized, @"\s+", " ").Trim();
+            string[] intent = { "открой", "открыть", "покажи", "показать", "запусти", "посмотреть", "глянуть" };
+            string[] topics = { "дисциплин", "календар", "расписан", "занят", "дела", "задач" };
+            bool hasIntent = false;
+            bool hasTopic = false;
+            foreach (string word in intent) if (normalized.Contains(word)) { hasIntent = true; break; }
+            foreach (string word in topics) if (normalized.Contains(word)) { hasTopic = true; break; }
+            if (!hasIntent || !hasTopic) return false;
+            if (disciplineTracker == null)
+            {
+                reply = "Трекер дисциплины пока не готов. Попробуйте нажать кнопку позже.";
+                return true;
+            }
+            try
+            {
+                disciplineTracker.ShowCalendar();
+                reply = "Открываю календарь дисциплины.";
+                Log("Голосовая/текстовая команда календаря дисциплины обработана локально: " + request);
+            }
+            catch (Exception ex)
+            {
+                reply = "Не удалось открыть календарь дисциплины: " + ex.Message;
+                Log("Ошибка открытия календаря дисциплины: " + ex);
+            }
+            return true;
+        }
         private void SendMessage()
         {
             string text = inputBox.Text.Trim();
             if (busy || text.Length == 0) return;
 
-            // Однозначные просьбы открыть разрешённые стандартные приложения
+                        string disciplineReply;
+            if (TryHandleDisciplineCommand(text, out disciplineReply))
+            {
+                AddMessage("ВЫ", text, Color.FromArgb(114, 202, 242));
+                inputBox.Clear();
+                AddMessage("JARVIS", disciplineReply, AccentColor);
+                SpeakReply(disciplineReply);
+                AddToConversationHistory("user", text);
+                AddToConversationHistory("assistant", disciplineReply);
+                SetStatus("Календарь дисциплины", true, false);
+                return;
+            }
+// Однозначные просьбы открыть разрешённые стандартные приложения
             // обрабатываются локально: не ждём Qwen2 и не показываем подтверждение.
             List<Dictionary<string, string>> directRequest = new List<Dictionary<string, string>>();
             directRequest.Add(new Dictionary<string, string> { { "role", "user" }, { "content", text } });
@@ -1859,25 +1919,25 @@ namespace JarvisDesktop
                     double audioRms = WaveInCapture.GetRms(captured);
                     Log("Wake listener: audioBytes=" + (captured == null ? 0 : captured.Length) +
                         "; sampleRate=" + capturedRate + "; RMS=" + audioRms.ToString("0.0", CultureInfo.InvariantCulture));
+                    string ambientEvent = soundEventDetector.Analyze(captured, capturedRate);
+                    if (!String.IsNullOrEmpty(ambientEvent))
+                    {
+                        Log("Обнаружено звуковое событие: " + ambientEvent);
+                        try
+                        {
+                            BeginInvoke(new Action(delegate
+                            {
+                                if (!IsDisposed && !busy && !assistantSpeaking)
+                                {
+                                    AddMessage("JARVIS", ambientEvent, AccentColor);
+                                    SetStatus("Обнаружен резкий звук", true, false);
+                                }
+                            }));
+                        }
+                        catch { }
+                    }
                     if (!WaveInCapture.ContainsSpeech(captured, capturedRate))
                     {
-                        string ambientEvent = soundEventDetector.Analyze(captured, capturedRate);
-                        if (!String.IsNullOrEmpty(ambientEvent))
-                        {
-                            Log("Обнаружено звуковое событие: " + ambientEvent);
-                            try
-                            {
-                                BeginInvoke(new Action(delegate
-                                {
-                                    if (!IsDisposed && !busy && !assistantSpeaking)
-                                    {
-                                        AddMessage("JARVIS", ambientEvent, AccentColor);
-                                        SetStatus("Обнаружен резкий звук", true, false);
-                                    }
-                                }));
-                            }
-                            catch { }
-                        }
 
                         if (DateTime.UtcNow > wakeArmedUntilUtc)
                         {
