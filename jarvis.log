@@ -7463,3 +7463,53 @@
 2026-12-23 14:55:02 Wake listener: Vosk не распознал речь в полученном аудио.
 2026-12-23 14:55:11 Wake listener: audioBytes=770048; sampleRate=48000; RMS=147.0
 2026-12-23 14:55:12 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 14:59:24 Загружено заметок памяти: 2
+2026-12-23 14:59:25 Локальный голос подключён: Aleksandr-hq
+2026-12-23 14:59:28 Wake listener: устройство записи №2 — Микрофон (SHUNCCM)
+2026-12-23 14:59:36 Wake listener: audioBytes=770048; sampleRate=48000; RMS=377.5
+2026-12-23 14:59:38 Wake listener услышал: джарвис ты меня слышишь
+2026-12-23 14:59:38 Быстрый локальный ответ: запрос обработан без KoboldCPP.
+2026-12-23 14:59:48 Wake listener: audioBytes=770048; sampleRate=48000; RMS=643.1
+2026-12-23 14:59:50 Wake listener услышал: открой блокнот блокнотов
+2026-12-23 14:59:58 Wake listener: audioBytes=770048; sampleRate=48000; RMS=166.6
+2026-12-23 14:59:59 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:00:08 Wake listener: audioBytes=770048; sampleRate=48000; RMS=411.1
+2026-12-23 15:00:09 Wake listener услышал: открой блокнот
+2026-12-23 15:00:19 Wake listener: audioBytes=770048; sampleRate=48000; RMS=152.7
+2026-12-23 15:00:20 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:00:29 Wake listener: audioBytes=770048; sampleRate=48000; RMS=452.4
+2026-12-23 15:00:31 Wake listener услышал: джарвис открой блокнот
+2026-12-23 15:00:31 Стандартное приложение запускается без подтверждения: open_notepad
+2026-12-23 15:00:31 Process.Start выполнен для open_notepad; PID=3532
+2026-12-23 15:00:31 Быстрая команда open_notepad обработана локально без KoboldCPP.
+2026-12-23 15:00:41 Wake listener: audioBytes=770048; sampleRate=48000; RMS=442.9
+2026-12-23 15:00:43 Wake listener услышал: открой калькулятор
+2026-12-23 15:00:51 Wake listener: audioBytes=770048; sampleRate=48000; RMS=153.4
+2026-12-23 15:00:52 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:01:01 Wake listener: audioBytes=770048; sampleRate=48000; RMS=537.6
+2026-12-23 15:01:03 Wake listener услышал: джарвис откроет бы калькулятор
+2026-12-23 15:01:03 Стандартное приложение запускается без подтверждения: open_calculator
+2026-12-23 15:01:03 Process.Start выполнен для open_calculator; PID=4004
+2026-12-23 15:01:03 Быстрая команда open_calculator обработана локально без KoboldCPP.
+2026-12-23 15:01:13 Wake listener: audioBytes=770048; sampleRate=48000; RMS=566.3
+2026-12-23 15:01:16 Wake listener услышал: торреса откроет дисциплину
+2026-12-23 15:01:24 Wake listener: audioBytes=770048; sampleRate=48000; RMS=140.2
+2026-12-23 15:01:25 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:01:34 Wake listener: audioBytes=770048; sampleRate=48000; RMS=543.1
+2026-12-23 15:01:36 Wake listener услышал: джарвис открой дисциплину
+2026-12-23 15:02:28 Wake listener: audioBytes=770048; sampleRate=48000; RMS=553.0
+2026-12-23 15:02:30 Wake listener услышал: зависть покажи календарь активности
+2026-12-23 15:02:38 Wake listener: audioBytes=770048; sampleRate=48000; RMS=145.2
+2026-12-23 15:02:40 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:02:48 Wake listener: audioBytes=770048; sampleRate=48000; RMS=600.2
+2026-12-23 15:02:50 Wake listener услышал: жара из покажи календарь активности
+2026-12-23 15:02:58 Wake listener: audioBytes=770048; sampleRate=48000; RMS=157.8
+2026-12-23 15:03:00 Wake listener: Vosk не распознал речь в полученном аудио.
+2026-12-23 15:03:08 Wake listener: audioBytes=770048; sampleRate=48000; RMS=652.0
+2026-12-23 15:03:10 Wake listener услышал: джарвис покажи календарь активности
+2026-12-23 15:03:49 Wake listener: audioBytes=770048; sampleRate=48000; RMS=158.8
+2026-12-23 15:03:51 Wake listener услышал: просто
+2026-12-23 15:03:59 Wake listener: audioBytes=770048; sampleRate=48000; RMS=190.5
+2026-12-23 15:04:01 Wake listener услышал: со счётом какой ты молоке
+2026-12-23 15:04:09 Wake listener: audioBytes=770048; sampleRate=48000; RMS=196.9
+2026-12-23 15:04:11 Wake listener: Vosk не распознал речь в полученном аудио.
