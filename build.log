@@ -1,5 +1,5 @@
 JARVIS Desktop 0.5.4 - Ambient + Discipline
-Date: 24.12.2026  9:36:49,35
+Date: 24.12.2026 10:02:04,90
 Working directory: C:\AI\JARVIS_Desktop_0.5.2_GlassCore\JARVIS_Desktop_0.5.2_GlassCore\agent
 
 Compiler: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe
@@ -7,6 +7,12 @@ System.Speech: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\System.Speech
 Glass core asset: assets\jarvis_glass_core.png
 
 Compiler output:
-Program.cs(3301,21): error CS0103: Имя "soundMonitorTimer" отсутствует в текущем контексте
-Program.cs(3303,21): error CS0103: Имя "soundMonitorTimer" отсутствует в текущем контексте
-Program.cs(3304,21): error CS0103: Имя "soundMonitorTimer" отсутствует в текущем контексте
+Program.cs(63,22): warning CS0414: Поле "JarvisDesktop.MainForm.autoRunNotepad" назначено, однако его значение никогда не используется
+Program.cs(84,22): warning CS0414: Поле "JarvisDesktop.MainForm.wakeArmedWeakAlias" назначено, однако его значение никогда не используется
+Program.cs(112,24): warning CS0169: Поле "JarvisDesktop.MainForm.memoryButton" никогда не используется
+Program.cs(134,24): warning CS0649: Полю "JarvisDesktop.MainForm.checkButton" нигде не присваивается значение, и оно обязательно содержит значение по умолчанию null
+Program.cs(139,23): warning CS0649: Полю "JarvisDesktop.MainForm.dashboardConnectionLabel" нигде не присваивается значение, и оно обязательно содержит значение по умолчанию null
+Program.cs(142,24): warning CS0649: Полю "JarvisDesktop.MainForm.voiceButton" нигде не присваивается значение, и оно обязательно содержит значение по умолчанию null
+Program.cs(143,24): warning CS0649: Полю "JarvisDesktop.MainForm.testVoiceButton" нигде не присваивается значение, и оно обязательно содержит значение по умолчанию null
+Program.cs(147,44): warning CS0169: Поле "JarvisDesktop.MainForm.disciplineTimer" никогда не используется
+SUCCESS: C:\AI\JARVIS_Desktop_0.5.2_GlassCore\JARVIS_Desktop_0.5.2_GlassCore\agent\JARVIS.exe

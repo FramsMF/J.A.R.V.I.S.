@@ -124,7 +124,7 @@ namespace JarvisDesktop
         private const int BufferBytes = 8192;
         private const int BufferCount = 4;
         // Порог остаётся низким для тихих USB-микрофонов SHUNCCM.
-        private const double SpeechPresenceRms = 50.0;
+        private const double SpeechPresenceRms = 22.0;
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct WaveInCaps
@@ -466,7 +466,7 @@ namespace JarvisDesktop
 
                 // Речь обычно имеет не только энергию, но и характерную смену
                 // voiced/unvoiced кадров. Границы широкие, чтобы не отрезать тихий голос.
-                if (rms >= SpeechPresenceRms && zeroCrossingRate >= 0.003 && zeroCrossingRate <= 0.42)
+                if (rms >= SpeechPresenceRms && zeroCrossingRate >= 0.0015 && zeroCrossingRate <= 0.48)
                     speechLikeFrames++;
 
             }
@@ -475,7 +475,7 @@ namespace JarvisDesktop
             // Для коротких WinMM-буферов нужны минимум два подходящих кадра.
             // Для длинной записи дополнительно требуем, чтобы подходящие кадры
             // составляли заметную долю активного звука.
-            int required = evaluatedFrames <= 5 ? 2 : Math.Max(2, (int)Math.Ceiling(evaluatedFrames * 0.12));
+            int required = evaluatedFrames <= 5 ? 1 : Math.Max(2, (int)Math.Ceiling(evaluatedFrames * 0.08));
             return speechLikeFrames >= required && activeFrames >= required;
         }
 
