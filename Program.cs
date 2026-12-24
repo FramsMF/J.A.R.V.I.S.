@@ -39,10 +39,12 @@ namespace JarvisDesktop
 
     internal sealed class MainForm : Form
     {
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern IntPtr SendMessageNative(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
         private const string DefaultKoboldUrl = "http://127.0.0.1:5001/v1/chat/completions";
         private const int DefaultTimeoutMs = 600000;
         private const int DefaultMaxTokens = 64;
-        private const int DefaultHistoryMessages = 2;
+        private const int DefaultHistoryMessages = 8;
         private const int MaximumMemoryItems = 50;
         private const string RhVoiceDownloadPage = "https://rhvoice.org/ru-voices/";
 
@@ -72,6 +74,10 @@ namespace JarvisDesktop
         private volatile bool wakeListening;
         private volatile bool wakeStopRequested;
         private volatile bool wakeCommandPending;
+        private readonly object deferredVoiceLock = new object();
+        private readonly Queue<KeyValuePair<string, string>> deferredVoiceCommands =
+            new Queue<KeyValuePair<string, string>>();
+        private volatile int speechOutputGeneration;
         private Thread wakeThread;
         private bool wakeWordEnabled = true;
         private DateTime wakeArmedUntilUtc = DateTime.MinValue;
@@ -110,6 +116,7 @@ namespace JarvisDesktop
             "не проси повторять уже сохранённые предпочтения. Все личные факты в памяти относятся к пользователю, а не к тебе. " +
             "Не приписывай сведения пользователя себе, не меняй лицо факта и не изменяй точные числа, имена или количества. " +
             "При вопросах о точных личных фактах опирайся на сохранённую память; если факта нет, прямо скажи, что не знаешь. Ты работаешь на Windows 7. " +
+            "Ты слышишь обычную речь постоянно, но не каждая фраза обращена к тебе. Не перебивай разговоры: отвечай, когда пользователь задаёт вопрос, просит помощи, обращается к тебе или явно приглашает участвовать. Если вмешиваться не нужно, верни только маркер JARVIS_SILENT: true без пояснений. Маркер [JARVIS_SILENT] в истории означает, что ты намеренно не вмешивался. " +
             "Ты можешь предложить только следующие безопасные действия: открыть Блокнот (open_notepad), " +
             "Калькулятор (open_calculator), папку Документы (open_documents), Paint (open_paint), " +
             "Диспетчер задач (open_task_manager), Проводник (open_explorer), браузер (open_browser), папку Загрузки (open_downloads), рабочий стол (open_desktop). Никогда не придумывай другие действия. " +
@@ -151,12 +158,14 @@ namespace JarvisDesktop
             Json.MaxJsonLength = 1024 * 1024;
             LoadConfig();
             LoadMemory();
+            LoadConversationHistory();
             BuildWindow();
+            RestoreConversationView();
             // Запускаем локальный трекер дисциплины после создания интерфейса.
             disciplineTracker = new DisciplineTracker(this);
             disciplineTracker.Start();
             InitializeSpeech();
-            AddMessage("JARVIS", "Здравствуйте. Я готов к работе. Режим ожидания обращения «Джарвис» можно включить внизу окна. Голос обрабатывается локально.", AccentColor);
+            AddMessage("JARVIS", "Здравствуйте. Я готов к работе. Постоянное локальное прослушивание можно включить внизу окна; имя «Джарвис» для обращения больше не обязательно.", AccentColor);
             if (!speechAvailable)
                 AddMessage("СИСТЕМА", "Локальный русский голос не найден. Установите RHVoice для SAPI 5; инструкция находится в VOICE_SETUP_RU.md.", MutedColor);
             Shown += delegate
@@ -169,8 +178,10 @@ namespace JarvisDesktop
 
         private void BuildWindow()
         {
-            Text = "J.A.R.V.I.S. — Orbital Glass Core 0.5.4 Ambient + Discipline";
+            Text = "J.A.R.V.I.S. — Orbital Glass Core 0.5.5";
             StartPosition = FormStartPosition.CenterScreen;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            WindowState = FormWindowState.Normal;
             Size = new Size(1160, 800);
             MinimumSize = new Size(1024, 640);
             BackColor = BackgroundColor;
@@ -255,7 +266,7 @@ namespace JarvisDesktop
 
             FlowLayoutPanel headerActions = new FlowLayoutPanel();
             headerActions.Dock = DockStyle.Right;
-            headerActions.Width = 600;
+            headerActions.Width = 280;
             headerActions.FlowDirection = FlowDirection.RightToLeft;
             headerActions.WrapContents = false;
             headerActions.Padding = new Padding(0, 9, 0, 0);
@@ -263,7 +274,7 @@ namespace JarvisDesktop
             headerActions.BackColor = header.BackColor;
             header.Controls.Add(headerActions);
 
-            Button disciplineButton = MakeButton("Дисциплина", Color.FromArgb(35, 91, 75), 92);
+            Button disciplineButton = MakeButton("★  Дисциплина", Color.FromArgb(35, 91, 75), 126);
             disciplineButton.Height = 34;
             disciplineButton.Click += delegate
             {
@@ -284,33 +295,13 @@ namespace JarvisDesktop
             };
             headerActions.Controls.Add(disciplineButton);
 
-            settingsButton = MakeButton("Настройки", Color.FromArgb(31, 54, 78), 82);
+            settingsButton = MakeButton("⚙  Настройки", Color.FromArgb(31, 54, 78), 126);
             settingsButton.Height = 34;
             settingsButton.Click += delegate { OpenSettings(); };
             headerActions.Controls.Add(settingsButton);
 
-            memoryButton = MakeButton("Память", Color.FromArgb(37, 64, 91), 74);
-            memoryButton.Height = 34;
-            memoryButton.Click += delegate { OpenMemoryManager(); };
-            headerActions.Controls.Add(memoryButton);
-
-            testVoiceButton = MakeButton("Тест голоса", Color.FromArgb(35, 73, 99), 92);
-            testVoiceButton.Height = 34;
-            testVoiceButton.Click += delegate { TestVoice(); };
-            headerActions.Controls.Add(testVoiceButton);
-
-            voiceButton = MakeButton("Голос: ВКЛ", Color.FromArgb(28, 103, 91), 86);
-            voiceButton.Height = 34;
-            voiceButton.Click += delegate { ToggleSpeech(); };
-            headerActions.Controls.Add(voiceButton);
-
-            checkButton = MakeButton("Проверить связь", Color.FromArgb(17, 105, 139), 116);
-            checkButton.Height = 34;
-            checkButton.Click += delegate { CheckModelAsync(); };
-            headerActions.Controls.Add(checkButton);
-
             // Центральная сцена: орбитальное ядро занимает весь фон.
-            // История диалога скрыта и появляется только при наведении на левую область.
+            // История диалога постоянно видна поверх центральной сцены.
             Panel stage = new Panel();
             stage.Dock = DockStyle.Fill;
             stage.BackColor = BackgroundColor;
@@ -357,16 +348,9 @@ namespace JarvisDesktop
 
             chatPanel = new Panel();
             chatPanel.BackColor = Color.FromArgb(7, 18, 33);
-            chatPanel.Padding = new Padding(1);
+            chatPanel.Padding = new Padding(0);
             chatPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
-            chatPanel.Visible = false;
-            chatPanel.Paint += delegate(object sender, PaintEventArgs e)
-            {
-                using (Pen border = new Pen(Color.FromArgb(58, 132, 169), 1F))
-                    e.Graphics.DrawRectangle(border, 0, 0, Math.Max(0, chatPanel.Width - 1), Math.Max(0, chatPanel.Height - 1));
-                using (Pen glow = new Pen(Color.FromArgb(75, 46, 174, 220), 2F))
-                    e.Graphics.DrawLine(glow, chatPanel.Width - 2, 8, chatPanel.Width - 2, chatPanel.Height - 8);
-            };
+            chatPanel.Visible = true;
             stage.Controls.Add(chatPanel);
 
             TableLayoutPanel chatLayout = new TableLayoutPanel();
@@ -404,7 +388,7 @@ namespace JarvisDesktop
                 scrollBottom.Left = Math.Max(10, chatHeader.ClientSize.Width - scrollBottom.Width - 10);
             };
 
-            chatBox = new RichTextBox();
+            chatBox = new LeftScrollRichTextBox();
             chatBox.Dock = DockStyle.Fill;
             chatBox.ReadOnly = true;
             chatBox.ScrollBars = RichTextBoxScrollBars.Vertical;
@@ -420,10 +404,12 @@ namespace JarvisDesktop
             {
                 if (chatBox.ClientSize.Width > 20) chatBox.RightMargin = chatBox.ClientSize.Width - 14;
             };
+            chatBox.VScroll += delegate { FadeChatHistory(); };
             chatLayout.Controls.Add(chatBox, 0, 1);
 
-            // Ненавязчивая зона слева: наведение раскрывает историю, без постоянной боковой панели.
+            // Скрытая прежняя зона раскрытия оставлена для совместимости старой компоновки.
             chatRevealZone = new Panel();
+            chatRevealZone.Visible = false;
             chatRevealZone.BackColor = Color.FromArgb(8, 19, 32);
             chatRevealZone.Size = new Size(18, 90);
             chatRevealZone.Location = new Point(0, 0);
@@ -458,22 +444,23 @@ namespace JarvisDesktop
                 if (CursorIsOver(chatPanel) || CursorIsOver(chatRevealZone)) return;
                 if (DateTime.UtcNow >= chatHideAfterUtc)
                 {
-                    chatPanel.Visible = false;
+                    chatPanel.Visible = true;
                     chatAutoHideTimer.Stop();
                 }
             };
-            AttachChatHoverEvents(chatPanel);
+            chatPanel.Visible = true;
+            chatPanel.BringToFront();
 
             stage.Resize += delegate
             {
                 if (chatPanel != null)
                 {
-                    int panelWidth = Math.Min(420, Math.Max(310, stage.ClientSize.Width / 3));
+                    int panelWidth = Math.Min(370, Math.Max(300, stage.ClientSize.Width / 3));
                     chatPanel.SetBounds(24, 14, panelWidth, Math.Max(220, stage.ClientSize.Height - 28));
                 }
                 if (chatRevealZone != null) chatRevealZone.Height = stage.ClientSize.Height;
             };
-            int initialChatWidth = Math.Min(420, Math.Max(310, stage.ClientSize.Width / 3));
+            int initialChatWidth = Math.Min(370, Math.Max(300, stage.ClientSize.Width / 3));
             chatPanel.SetBounds(24, 14, initialChatWidth, Math.Max(220, stage.ClientSize.Height - 28));
             chatRevealZone.Height = stage.ClientSize.Height;
 
@@ -614,21 +601,37 @@ namespace JarvisDesktop
             if (chatPanel == null || chatPanel.IsDisposed) return;
             chatPanel.Visible = true;
             chatPanel.BringToFront();
-            if (chatRevealZone != null) chatRevealZone.BringToFront();
-            chatHideAfterUtc = DateTime.UtcNow.AddSeconds(Math.Max(1, secondsBeforeAutoHide));
-            if (chatAutoHideTimer != null)
-            {
-                chatAutoHideTimer.Stop();
-                chatAutoHideTimer.Start();
-            }
         }
 
         private void ScheduleChatPanelHide(int delayMilliseconds)
         {
-            if (chatPanel == null || !chatPanel.Visible || chatAutoHideTimer == null) return;
-            chatHideAfterUtc = DateTime.UtcNow.AddMilliseconds(Math.Max(250, delayMilliseconds));
-            chatAutoHideTimer.Stop();
-            chatAutoHideTimer.Start();
+            // История диалога теперь постоянно видна и не скрывается по таймеру.
+        }
+
+        private void FadeChatHistory()
+        {
+            if (chatBox == null || chatBox.IsDisposed || !chatBox.IsHandleCreated) return;
+            try
+            {
+                int firstVisibleLine = (int)SendMessageNative(chatBox.Handle, 0x00CE, IntPtr.Zero, IntPtr.Zero);
+                int savedStart = chatBox.SelectionStart;
+                int savedLength = chatBox.SelectionLength;
+                string[] lines = chatBox.Lines;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    int start = chatBox.GetFirstCharIndexFromLine(i);
+                    if (start < 0) continue;
+                    int length = lines[i].Length;
+                    if (i < lines.Length - 1) length++;
+                    if (length <= 0) continue;
+                    chatBox.Select(start, Math.Min(length, chatBox.TextLength - start));
+                    chatBox.SelectionColor = i < firstVisibleLine
+                        ? Color.FromArgb(76, 105, 128)
+                        : Color.FromArgb(164, 207, 232);
+                }
+                chatBox.Select(Math.Min(savedStart, chatBox.TextLength), Math.Min(savedLength, Math.Max(0, chatBox.TextLength - savedStart)));
+            }
+            catch { }
         }
 
         private void ScrollChatToBottom()
@@ -680,14 +683,14 @@ namespace JarvisDesktop
             chatBox.SelectionColor = color;
             chatBox.SelectionFont = new Font("Segoe UI", 9F, FontStyle.Bold);
             chatBox.AppendText(speaker + "\r\n");
-            chatBox.SelectionColor = Color.FromArgb(225, 235, 246);
+            chatBox.SelectionColor = Color.FromArgb(164, 207, 232);
             chatBox.SelectionFont = new Font("Segoe UI", 10F, FontStyle.Regular);
             chatBox.AppendText(text + "\r\n\r\n");
             chatBox.SelectionStart = chatBox.TextLength;
             chatBox.ScrollToCaret();
-            // Новые реплики кратко показываются сами; после паузы история скрывается.
-            // Её можно открыть повторно, наведя курсор на узкую область слева.
+            // История остаётся на экране; старые строки становятся менее контрастными при прокрутке вверх.
             ShowChatPanel(8);
+            FadeChatHistory();
             if (dashboardMemoryLabel != null && speaker == "JARVIS")
                 dashboardMemoryLabel.Text = "ПАМЯТЬ  " + longTermMemory.Count;
         }
@@ -856,6 +859,19 @@ namespace JarvisDesktop
             string text = inputBox.Text.Trim();
             if (busy || text.Length == 0) return;
 
+            string speechControlReply;
+            if (TryHandleSpeechControl(text, out speechControlReply))
+            {
+                AddMessage("ВЫ", text, Color.FromArgb(114, 202, 242));
+                inputBox.Clear();
+                AddMessage("JARVIS", speechControlReply, AccentColor);
+                if (speechEnabled) SpeakReply(speechControlReply);
+                AddToConversationHistory("user", text);
+                AddToConversationHistory("assistant", speechControlReply);
+                SetStatus(speechEnabled ? "Голосовой вывод включён" : "Тихий режим", true, false);
+                return;
+            }
+
             bool saveSoundLabel = false;
             lock (pendingSoundLock) saveSoundLabel = waitingForSoundLabel;
             if (saveSoundLabel)
@@ -945,15 +961,13 @@ namespace JarvisDesktop
             }
 
             busy = true;
+            SetOrbThinking(true);
             sendButton.Enabled = false;
             inputBox.Enabled = false;
             AddMessage("ВЫ", text, Color.FromArgb(114, 202, 242));
             inputBox.Clear();
             SetStatus("JARVIS формирует ответ…", false, true);
-            Dictionary<string, string> userMessage = new Dictionary<string, string>();
-            userMessage["role"] = "user";
-            userMessage["content"] = text;
-            history.Add(userMessage);
+            AddToConversationHistory("user", text);
 
             List<Dictionary<string, string>> historySnapshot = new List<Dictionary<string, string>>();
             int start = Math.Max(0, history.Count - historyMessages);
@@ -981,24 +995,32 @@ namespace JarvisDesktop
                 BeginInvoke(new Action(delegate
                 {
                     busy = false;
+                    SetOrbThinking(false);
                     sendButton.Enabled = true;
                     inputBox.Enabled = true;
                     inputBox.Focus();
                     if (error == null)
                     {
-                        AddMessage("JARVIS", reply, AccentColor);
-                        SpeakReply(reply);
-                        Dictionary<string, string> assistantMessage = new Dictionary<string, string>();
-                        assistantMessage["role"] = "assistant";
-                        assistantMessage["content"] = reply;
-                        history.Add(assistantMessage);
+                        if (!String.IsNullOrWhiteSpace(reply))
+                        {
+                            AddMessage("JARVIS", reply, AccentColor);
+                            SpeakReply(reply);
+                            AddToConversationHistory("assistant", reply);
+                        }
+                        else
+                        {
+                            AddToConversationHistory("assistant", "[JARVIS_SILENT]");
+                            Log("JARVIS решил не вмешиваться в услышанный разговор.");
+                        }
                         SetStatus("Готов к работе", true, false);
                         if (!String.IsNullOrEmpty(action)) ConfirmAndExecute(action);
+                        ProcessDeferredVoiceCommands();
                     }
                     else
                     {
                         AddMessage("ОШИБКА", error, Color.FromArgb(255, 150, 140));
                         SetStatus("Ошибка генерации", false, false);
+                        ProcessDeferredVoiceCommands();
                     }
                 }));
             });
@@ -1042,7 +1064,8 @@ namespace JarvisDesktop
 
             Dictionary<string, object> result = Json.Deserialize<Dictionary<string, object>>(responseText);
             string rawReply = ExtractReply(result);
-            if (String.IsNullOrWhiteSpace(rawReply)) throw new InvalidDataException("KoboldCPP вернул пустой текст ответа.");
+            if (String.IsNullOrWhiteSpace(rawReply)) return "";
+            if (Regex.IsMatch(rawReply, @"(?im)^\s*JARVIS_SILENT\s*:\s*true\s*$")) return "";
 
             // Маленькие локальные модели не всегда добавляют служебный маркер JARVIS_ACTION.
             // Поэтому сначала проверяем последнюю просьбу пользователя по ограниченному списку
@@ -1067,13 +1090,64 @@ namespace JarvisDesktop
             return cleanReply;
         }
 
+        private string ConversationHistoryPath()
+        {
+            string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (String.IsNullOrEmpty(root)) root = AppDomain.CurrentDomain.BaseDirectory;
+            string folder = Path.Combine(root, "JARVIS");
+            if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
+            return Path.Combine(folder, "conversation_history.jsonl");
+        }
+
+        private void LoadConversationHistory()
+        {
+            try
+            {
+                string path = ConversationHistoryPath();
+                if (!File.Exists(path)) return;
+                string[] lines = File.ReadAllLines(path, Encoding.UTF8);
+                int start = Math.Max(0, lines.Length - 200);
+                for (int i = start; i < lines.Length; i++)
+                {
+                    try
+                    {
+                        Dictionary<string, string> item = Json.Deserialize<Dictionary<string, string>>(lines[i]);
+                        if (item != null && item.ContainsKey("role") && item.ContainsKey("content"))
+                            history.Add(item);
+                    }
+                    catch { }
+                }
+                Log("Загружено сообщений локальной истории: " + history.Count);
+            }
+            catch (Exception ex) { Log("Не удалось загрузить историю диалога: " + ex.Message); }
+        }
+
+        private void RestoreConversationView()
+        {
+            int start = Math.Max(0, history.Count - 24);
+            for (int i = start; i < history.Count; i++)
+            {
+                string role = GetMemoryField(history[i], "role");
+                string content = GetMemoryField(history[i], "content");
+                if (content == "[JARVIS_SILENT]") continue;
+                AddMessage(role == "user" ? "ВЫ" : "JARVIS", content,
+                    role == "user" ? Color.FromArgb(114, 202, 242) : AccentColor);
+            }
+        }
+
         private void AddToConversationHistory(string role, string content)
         {
             Dictionary<string, string> item = new Dictionary<string, string>();
             item["role"] = role;
             item["content"] = content;
             history.Add(item);
-            while (history.Count > 40) history.RemoveAt(0);
+            while (history.Count > 200) history.RemoveAt(0);
+            try
+            {
+                File.AppendAllText(ConversationHistoryPath(), Json.Serialize(item) + Environment.NewLine,
+                    new UTF8Encoding(false));
+            }
+            catch (Exception ex) { Log("Не удалось сохранить сообщение истории: " + ex.Message); }
         }
 
         private string BuildSystemPromptWithMemory()
@@ -1751,6 +1825,48 @@ namespace JarvisDesktop
         }
 
 
+        private static bool ContainsMutePhrase(string text)
+        {
+            if (String.IsNullOrWhiteSpace(text)) return false;
+            string value = text.ToLowerInvariant().Replace('ё', 'е');
+            return Regex.IsMatch(value,
+                @"\b(помолчи|молчи|не говори|перестань говорить|тихий режим|выключи голос|отключи голос|не озвучивай)\b");
+        }
+
+        private bool TryHandleSpeechControl(string text, out string reply)
+        {
+            reply = "";
+            if (String.IsNullOrWhiteSpace(text)) return false;
+            string value = text.ToLowerInvariant().Replace('ё', 'е').Trim();
+            value = Regex.Replace(value, @"^[,\s]*(?:эй\s+)?(?:джарвис|жарвис|джарвес|джервис|джарви|jarvis)[,\s.!?—-]*", "");
+            value = Regex.Replace(value, @"[\s,!.?;:]+$", "").Trim();
+
+            if (Regex.IsMatch(value, @"^(?:помолчи|молчи|не говори|перестань говорить|тихий режим|выключи голос|отключи голос|не озвучивай)(?:\s+пожалуйста)?$"))
+            {
+                speechEnabled = false;
+                if (speechSynthesizer != null)
+                {
+                    try { speechSynthesizer.SpeakAsyncCancelAll(); } catch { }
+                }
+                assistantSpeaking = false;
+                SetOrbSpeaking(false);
+                UpdateVoiceButton();
+                SaveConfigQuietly();
+                reply = "Хорошо. Перехожу в тихий режим и продолжаю слушать.";
+                return true;
+            }
+
+            if (Regex.IsMatch(value, @"^(?:можешь говорить|можешь снова говорить|говори|включи голос|включи озвучивание|возобнови речь|голос обратно)(?:\s+пожалуйста)?$"))
+            {
+                speechEnabled = true;
+                UpdateVoiceButton();
+                SaveConfigQuietly();
+                reply = "Голосовой вывод снова включён.";
+                return true;
+            }
+            return false;
+        }
+
         private bool TryHandleFastConversation(string text, out string reply)
         {
             reply = "";
@@ -1888,7 +2004,7 @@ namespace JarvisDesktop
         {
             if (wakeListening)
             {
-                AddMessage("СИСТЕМА", "Постоянное ожидание уже активно. Скажите «Джарвис» или отключите его кнопкой рядом с полем ввода.", MutedColor);
+                AddMessage("СИСТЕМА", "Постоянное прослушивание уже активно. Можно говорить без обращения по имени.", MutedColor);
                 return;
             }
             if (voiceRecording)
@@ -1949,13 +2065,13 @@ namespace JarvisDesktop
             if (wakeButton == null || wakeButton.IsDisposed) return;
             if (wakeListening)
             {
-                wakeButton.Text = "● Джарвис: СЛУШАЕТ";
+                wakeButton.Text = "● Слушаю постоянно";
                 wakeButton.BackColor = Color.FromArgb(28, 103, 91);
                 wakeButton.Enabled = true;
             }
             else
             {
-                wakeButton.Text = "Джарвис: ВЫКЛ";
+                wakeButton.Text = "Прослушивание: ВЫКЛ";
                 wakeButton.BackColor = Color.FromArgb(48, 67, 88);
                 wakeButton.Enabled = true;
             }
@@ -1989,8 +2105,8 @@ namespace JarvisDesktop
             wakeArmedWeakAlias = false;
             UpdateWakeButton();
             SetOrbListening(true);
-            SetStatus("Ожидаю обращение «Джарвис»", true, false);
-            AddMessage("СИСТЕМА", "Постоянное ожидание включено. Микрофон «" + preferredMicrophoneName + "» обрабатывается локально; аудиозаписи не сохраняются.", MutedColor);
+            SetStatus("Постоянно слушаю речь", true, false);
+            AddMessage("СИСТЕМА", "Постоянное прослушивание включено. Можно говорить без обращения по имени; звук обрабатывается локально.", MutedColor);
             SaveConfigQuietly();
 
             wakeThread = new Thread(WakeWordWorker);
@@ -2023,10 +2139,12 @@ namespace JarvisDesktop
 
                 while (!wakeStopRequested)
                 {
-                    // Пока JARVIS говорит или локальная модель формирует ответ,
-                    // не открываем микрофон повторно и не распознаём собственный голос.
-                    while (!wakeStopRequested && (busy || assistantSpeaking || wakeCommandPending)) Thread.Sleep(180);
+                    // Продолжаем слушать и во время генерации ответа.
+                    // Во время озвучивания принимаем только команду «помолчи».
+                    while (!wakeStopRequested && wakeCommandPending) Thread.Sleep(120);
                     if (wakeStopRequested) break;
+                    bool wasAssistantSpeaking = assistantSpeaking;
+                    int speechGenerationAtStart = speechOutputGeneration;
 
                     int capturedRate;
                     // Один длинный сеанс захвата удерживает микрофон открытым большую часть времени.
@@ -2081,6 +2199,22 @@ namespace JarvisDesktop
                         continue;
                     }
                     Log("Wake listener услышал: " + recognized);
+
+                    // Не принимаем собственную озвучку за обращение пользователя.
+                    // Единственное исключение — команда немедленно остановить голос.
+                    bool overlappedSpeechOutput = wasAssistantSpeaking || assistantSpeaking ||
+                        speechGenerationAtStart != speechOutputGeneration;
+                    if (overlappedSpeechOutput && !ContainsMutePhrase(recognized))
+                    {
+                        Log("Фраза во время озвучивания проигнорирована (защита от самораспознавания).");
+                        continue;
+                    }
+                    if (overlappedSpeechOutput)
+                    {
+                        recognized = "помолчи";
+                        Log("Распознана команда остановки озвучивания.");
+                    }
+
                     BeginInvoke(new Action(delegate
                     {
                         if (!IsDisposed)
@@ -2095,62 +2229,22 @@ namespace JarvisDesktop
                     bool wakeOnly;
                     if (TryExtractWakeCommand(recognized, out command, out weakAlias, out wakeOnly))
                     {
-                        if (weakAlias && wakeOnly)
-                        {
-                            // Vosk may hear the wake word as «Джо» or «Джордж».
-                            // Give a short acknowledgement and wait for the command.
-                            wakeArmedUntilUtc = DateTime.UtcNow.AddSeconds(12);
-                            wakeArmedWeakAlias = true;
-                            if (speechEnabled && speechAvailable) assistantSpeaking = true;
-                            BeginInvoke(new Action(delegate
-                            {
-                                SetStatus("Возможно, обращение распознано — слушаю команду", true, false);
-                                AddMessage("JARVIS", "Да, слушаю вас.", AccentColor);
-                                SpeakReply("Да, слушаю вас.");
-                            }));
-                            continue;
-                        }
-
+                        // Имя помощника теперь необязательно. Если оно стоит в начале
+                        // фразы, убираем его; одиночное имя не запускает пустую команду.
+                        if (wakeOnly) continue;
                         if (weakAlias && !IsPlausibleWakeCommand(command))
-                        {
-                            Log("Слабый вариант wake-word проигнорирован: " + recognized);
-                            continue;
-                        }
+                            command = recognized.Trim();
+                    }
+                    else
+                    {
+                        command = recognized.Trim();
+                    }
 
-                        if (wakeOnly)
-                        {
-                            wakeArmedUntilUtc = DateTime.UtcNow.AddSeconds(15);
-                            wakeArmedWeakAlias = false;
-                            // Сразу помечаем TTS активным, чтобы микрофон не открылся
-                            // раньше, чем UI-поток начнёт говорить «Слушаю вас».
-                            if (speechEnabled && speechAvailable) assistantSpeaking = true;
-                            BeginInvoke(new Action(delegate
-                            {
-                                SetStatus("Слушаю вас…", true, false);
-                                AddMessage("JARVIS", "Да, слушаю вас.", AccentColor);
-                                SpeakReply("Да, слушаю вас.");
-                            }));
-                            continue;
-                        }
-
+                    if (!String.IsNullOrWhiteSpace(command))
+                    {
                         wakeArmedUntilUtc = DateTime.MinValue;
                         wakeArmedWeakAlias = false;
                         QueueWakeCommand(command, recognized);
-                        continue;
-                    }
-
-                    if (DateTime.UtcNow <= wakeArmedUntilUtc)
-                    {
-                        if (wakeArmedWeakAlias && !IsPlausibleWakeCommand(recognized))
-                        {
-                            wakeArmedUntilUtc = DateTime.MinValue;
-                            wakeArmedWeakAlias = false;
-                            Log("Фраза после неоднозначного обращения не похожа на команду: " + recognized);
-                            continue;
-                        }
-                        wakeArmedUntilUtc = DateTime.MinValue;
-                        wakeArmedWeakAlias = false;
-                        QueueWakeCommand(recognized.Trim(), recognized);
                     }
                 }
             }
@@ -2199,7 +2293,7 @@ namespace JarvisDesktop
             normalized = Regex.Replace(normalized, @"[^\p{L}\p{N}\s]", " ");
             normalized = Regex.Replace(normalized, @"\s+", " ").Trim();
             MatchCollection words = Regex.Matches(normalized, @"[\p{L}\p{N}]+");
-            int limit = Math.Min(words.Count, 6);
+            int limit = Math.Min(words.Count, 3);
             for (int i = 0; i < limit; i++)
             {
                 string token = words[i].Value;
@@ -2239,6 +2333,25 @@ namespace JarvisDesktop
             return words.Length >= 3 && value.Length >= 12;
         }
 
+        private void ProcessDeferredVoiceCommands()
+        {
+            if (IsDisposed || busy || assistantSpeaking || wakeCommandPending) return;
+            KeyValuePair<string, string> next;
+            lock (deferredVoiceLock)
+            {
+                if (deferredVoiceCommands.Count == 0) return;
+                next = deferredVoiceCommands.Dequeue();
+            }
+            if (inputBox == null || inputBox.IsDisposed) return;
+            Log("Обрабатываю отложенную голосовую фразу: " + next.Key);
+            inputBox.Text = next.Key;
+            SendMessage();
+            if (!busy && !assistantSpeaking)
+            {
+                try { BeginInvoke(new Action(ProcessDeferredVoiceCommands)); } catch { }
+            }
+        }
+
         private void QueueWakeCommand(string command, string fullTranscript)
         {
             if (String.IsNullOrWhiteSpace(command)) return;
@@ -2250,20 +2363,38 @@ namespace JarvisDesktop
                     try
                     {
                         if (IsDisposed) return;
-                        AddMessage("РАСПОЗНАНО", fullTranscript, Color.FromArgb(120, 205, 238));
                         if (busy)
                         {
-                            inputBox.Text = command;
-                            AddMessage("СИСТЕМА", "Я ещё обрабатываю предыдущий запрос. Новая фраза оставлена в поле ввода.", MutedColor);
+                            bool queued = false;
+                            lock (deferredVoiceLock)
+                            {
+                                if (deferredVoiceCommands.Count < 5)
+                                {
+                                    deferredVoiceCommands.Enqueue(new KeyValuePair<string, string>(command, fullTranscript));
+                                    queued = true;
+                                }
+                            }
+                            if (queued)
+                                Log("Голосовая фраза поставлена в очередь до завершения текущего ответа: " + command);
+                            else
+                                Log("Очередь голосовых фраз заполнена; новая фраза пропущена: " + command);
                             return;
                         }
                         inputBox.Text = command;
                         SendMessage();
                     }
-                    finally { wakeCommandPending = false; }
+                    finally
+                    {
+                        wakeCommandPending = false;
+                        ProcessDeferredVoiceCommands();
+                    }
                 }));
             }
-            catch { wakeCommandPending = false; }
+            catch
+            {
+                wakeCommandPending = false;
+                ProcessDeferredVoiceCommands();
+            }
         }
 
         private void VoiceInputWorker()
@@ -2409,6 +2540,7 @@ namespace JarvisDesktop
                 synthesizer.SetOutputToDefaultAudioDevice();
                 synthesizer.SpeakStarted += delegate(object sender, SpeakStartedEventArgs e)
                 {
+                    speechOutputGeneration++;
                     assistantSpeaking = true;
                     SetOrbSpeaking(true);
                 };
@@ -2417,6 +2549,10 @@ namespace JarvisDesktop
                     assistantSpeaking = false;
                     if (e.Error != null) Log("Ошибка синтеза речи: " + e.Error.Message);
                     SetOrbSpeaking(false);
+                    if (!IsDisposed)
+                    {
+                        try { BeginInvoke(new Action(ProcessDeferredVoiceCommands)); } catch { }
+                    }
                 };
 
                 speechSynthesizer = synthesizer;
@@ -2451,22 +2587,26 @@ namespace JarvisDesktop
 
         private void UpdateVoiceButton()
         {
-            if (voiceButton == null || voiceButton.IsDisposed) return;
-            if (!speechAvailable)
+            if (voiceButton != null && !voiceButton.IsDisposed)
             {
-                voiceButton.Text = "Голос: нет";
-                voiceButton.BackColor = Color.FromArgb(105, 67, 61);
-                testVoiceButton.Enabled = false;
-            }
-            else
-            {
-                voiceButton.Text = speechEnabled ? "Голос: ВКЛ" : "Голос: ВЫКЛ";
-                voiceButton.BackColor = speechEnabled ? Color.FromArgb(35, 105, 91) : Color.FromArgb(70, 78, 91);
-                testVoiceButton.Enabled = true;
+                if (!speechAvailable)
+                {
+                    voiceButton.Text = "Голос: нет";
+                    voiceButton.BackColor = Color.FromArgb(105, 67, 61);
+                    if (testVoiceButton != null) testVoiceButton.Enabled = false;
+                }
+                else
+                {
+                    voiceButton.Text = speechEnabled ? "Голос: ВКЛ" : "Голос: ВЫКЛ";
+                    voiceButton.BackColor = speechEnabled ? Color.FromArgb(35, 105, 91) : Color.FromArgb(70, 78, 91);
+                    if (testVoiceButton != null) testVoiceButton.Enabled = true;
+                }
             }
             if (dashboardVoiceLabel != null)
+            {
                 dashboardVoiceLabel.Text = !speechAvailable ? "ГОЛОС  OFFLINE" : (speechEnabled ? "ГОЛОС  ONLINE" : "ГОЛОС  MUTE");
-            dashboardVoiceLabel.ForeColor = !speechAvailable ? Color.FromArgb(193, 143, 143) : (speechEnabled ? Color.FromArgb(91, 210, 170) : MutedColor);
+                dashboardVoiceLabel.ForeColor = !speechAvailable ? Color.FromArgb(193, 143, 143) : (speechEnabled ? Color.FromArgb(91, 210, 170) : MutedColor);
+            }
         }
 
         private void ToggleSpeech()
@@ -2489,6 +2629,18 @@ namespace JarvisDesktop
             UpdateVoiceButton();
             AddMessage("СИСТЕМА", speechEnabled ? "Голосовой вывод включён." : "Голосовой вывод выключен.", MutedColor);
             SaveConfigQuietly();
+        }
+
+        private void SetOrbThinking(bool thinking)
+        {
+            if (IsDisposed) return;
+            if (InvokeRequired)
+            {
+                try { BeginInvoke(new Action<bool>(SetOrbThinking), thinking); } catch { }
+                return;
+            }
+            if (orbVisualizer != null && !orbVisualizer.IsDisposed)
+                orbVisualizer.Thinking = thinking;
         }
 
         private void SetOrbSpeaking(bool speaking)
@@ -2711,7 +2863,7 @@ namespace JarvisDesktop
                 if (cfg.TryGetValue("HistoryMessages", out value)) historyMessages = ReadInt(value, DefaultHistoryMessages, 0, 12);
                 // Старый Acer: ограничиваем объём генерации и контекста, чтобы не увеличивать задержку.
                 maxTokens = Math.Min(maxTokens, 64);
-                historyMessages = Math.Min(historyMessages, 2);
+                historyMessages = Math.Max(8, Math.Min(historyMessages, 12));
                 // Для пяти заранее разрешённых стандартных приложений подтверждение отключено.
                 // Произвольные команды и изменения системы по-прежнему не разрешены.
                 autoRunNotepad = true;
@@ -3060,6 +3212,16 @@ namespace JarvisDesktop
             catch { }
             try
             {
+                if (soundMonitorTimer != null)
+                {
+                    soundMonitorTimer.Stop();
+                    soundMonitorTimer.Dispose();
+                    soundMonitorTimer = null;
+                }
+            }
+            catch { }
+            try
+            {
                 if (chatAutoHideTimer != null)
                 {
                     chatAutoHideTimer.Stop();
@@ -3069,6 +3231,19 @@ namespace JarvisDesktop
             }
             catch { }
             base.OnFormClosed(e);
+        }
+    }
+
+    internal sealed class LeftScrollRichTextBox : RichTextBox
+    {
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams parameters = base.CreateParams;
+                parameters.ExStyle |= 0x00004000; // WS_EX_LEFTSCROLLBAR
+                return parameters;
+            }
         }
     }
 
@@ -3083,6 +3258,7 @@ namespace JarvisDesktop
         private float phase;
         private bool speaking;
         private bool listening;
+        private bool thinking;
 
         public bool Speaking
         {
@@ -3102,6 +3278,17 @@ namespace JarvisDesktop
             {
                 if (listening == value) return;
                 listening = value;
+                Invalidate();
+            }
+        }
+
+        public bool Thinking
+        {
+            get { return thinking; }
+            set
+            {
+                if (thinking == value) return;
+                thinking = value;
                 Invalidate();
             }
         }
@@ -3131,9 +3318,9 @@ namespace JarvisDesktop
             animationTimer.Interval = 48; // ~20 FPS keeps GDI+ light on Core 2 Duo.
             animationTimer.Tick += delegate
             {
-                angle += speaking ? 1.65F : (listening ? 0.95F : 0.42F);
+                angle += speaking ? 1.65F : (thinking ? 0.18F : (listening ? 0.95F : 0.42F));
                 if (angle >= 360F) angle -= 360F;
-                phase += speaking ? 0.25F : (listening ? 0.15F : 0.055F);
+                phase += speaking ? 0.25F : (thinking ? 0.035F : (listening ? 0.15F : 0.055F));
                 if (phase >= 6.28318F) phase -= 6.28318F;
                 Invalidate();
             };
@@ -3165,8 +3352,8 @@ namespace JarvisDesktop
                 ClientSize.Height * 0.72F));
 
             float wave = (float)(0.5 + 0.5 * Math.Sin(phase * 2.0F));
-            float breathe = speaking ? wave : (listening ? 0.35F + 0.65F * wave : 0.12F + 0.08F * wave);
-            float scale = speaking ? 1.0F + 0.026F * wave : (listening ? 1.0F + 0.012F * wave : 1.0F);
+            float breathe = speaking ? wave : (thinking ? 0.25F + 0.35F * wave : (listening ? 0.35F + 0.65F * wave : 0.12F + 0.08F * wave));
+            float scale = speaking ? 1.0F + 0.026F * wave : (thinking ? 1.0F + 0.006F * wave : (listening ? 1.0F + 0.012F * wave : 1.0F));
             float d = diameter * scale;
 
             // Wide, faint cyan halo behind the glass element.
@@ -3177,36 +3364,38 @@ namespace JarvisDesktop
                 haloPath.AddEllipse(haloRect);
                 using (PathGradientBrush halo = new PathGradientBrush(haloPath))
                 {
-                    int haloAlpha = speaking ? (int)(32 + 34 * wave) : (listening ? 32 : 18);
-                    halo.CenterColor = Color.FromArgb(haloAlpha, 20, 137, 220);
+                    int haloAlpha = speaking ? (int)(32 + 34 * wave) : (thinking ? 38 : (listening ? 32 : 18));
+                    halo.CenterColor = thinking ? Color.FromArgb(haloAlpha, 38, 190, 125) :
+                        Color.FromArgb(haloAlpha, 20, 137, 220);
                     halo.SurroundColors = new Color[] { Color.FromArgb(0, 3, 12, 25) };
                     g.FillPath(halo, haloPath);
                 }
             }
 
             // Two thin orbital tracks behind the sphere add depth without clutter.
-            int orbitAlpha = speaking ? (int)(58 + 45 * wave) : (listening ? 68 : 38);
-            using (Pen orbitA = new Pen(Color.FromArgb(orbitAlpha, 35, 155, 221), 1.15F))
-            using (Pen orbitB = new Pen(Color.FromArgb(Math.Max(18, orbitAlpha - 20), 88, 195, 235), 0.8F))
-            using (Pen orbitHighlight = new Pen(Color.FromArgb(speaking ? 95 : 48, 100, 221, 255), 1.0F))
+            int orbitAlpha = speaking ? (int)(58 + 45 * wave) : (thinking ? 92 : (listening ? 68 : 38));
+            using (Pen orbitA = new Pen(thinking ? Color.FromArgb(orbitAlpha, 55, 205, 135) : Color.FromArgb(orbitAlpha, 35, 155, 221), 1.15F))
+            using (Pen orbitB = new Pen(thinking ? Color.FromArgb(Math.Max(18, orbitAlpha - 20), 105, 225, 165) : Color.FromArgb(Math.Max(18, orbitAlpha - 20), 88, 195, 235), 0.8F))
+            using (Pen orbitHighlight = new Pen(Color.FromArgb(speaking ? 95 : (thinking ? 75 : 48),
+                100, thinking ? 240 : 221, thinking ? 165 : 255), 1.0F))
             {
                 DrawRotatedEllipse(g, orbitA, cx, cy, d * 1.38F, d * 0.46F, angle * 0.72F);
                 DrawRotatedEllipse(g, orbitB, cx, cy, d * 1.30F, d * 0.34F, -angle * 0.53F + 42F);
-                if (speaking || listening)
+                if (speaking || listening || thinking)
                     DrawRotatedEllipse(g, orbitHighlight, cx, cy, d * 1.48F, d * 0.24F, angle * 0.33F + 18F);
             }
 
             // Expanding outline ripples while the assistant speaks/listens.
-            if (speaking || listening)
+            if (speaking || listening || thinking)
             {
                 for (int i = 0; i < 3; i++)
                 {
                     float t = (phase / 6.28318F + i * 0.34F) % 1.0F;
                     float rippleRadius = d * (0.56F + 0.22F * t);
-                    int alpha = (int)((speaking ? 70 : 42) * (1.0F - t) * breathe);
+                    int alpha = (int)((speaking ? 70 : (thinking ? 52 : 42)) * (1.0F - t) * breathe);
                     if (alpha < 5) continue;
-                    using (Pen ripple = new Pen(Color.FromArgb(Math.Min(120, alpha), 45, 190, 245),
-                        speaking ? 1.35F : 0.8F))
+                    using (Pen ripple = new Pen(thinking ? Color.FromArgb(Math.Min(120, alpha), 65, 220, 145) :
+                        Color.FromArgb(Math.Min(120, alpha), 45, 190, 245), speaking ? 1.35F : 0.8F))
                     {
                         g.DrawEllipse(ripple, cx - rippleRadius, cy - rippleRadius,
                             rippleRadius * 2F, rippleRadius * 2F);
@@ -3235,15 +3424,17 @@ namespace JarvisDesktop
             }
             else
             {
-                DrawFallbackCore(g, cx, cy, d, speaking, wave);
+                DrawFallbackCore(g, cx, cy, d, speaking, wave, thinking);
             }
 
             // A discreet status line below the orb; the center itself remains uncluttered.
             string stateText = speaking ? "J.A.R.V.I.S.  /  SPEAKING" :
-                (listening ? "J.A.R.V.I.S.  /  LISTENING" : "J.A.R.V.I.S.  /  LOCAL CORE");
+                (thinking ? "J.A.R.V.I.S.  /  THINKING" :
+                (listening ? "J.A.R.V.I.S.  /  LISTENING" : "J.A.R.V.I.S.  /  LOCAL CORE"));
             using (Font statusFont = new Font("Segoe UI", 8.0F, FontStyle.Bold))
             using (SolidBrush statusBrush = new SolidBrush(Color.FromArgb(
-                speaking ? 205 : (listening ? 175 : 118), 105, 194, 225)))
+                speaking ? 205 : (thinking ? 205 : (listening ? 175 : 118)),
+                105, thinking ? 220 : 194, thinking ? 160 : 225)))
             using (StringFormat centered = new StringFormat())
             {
                 centered.Alignment = StringAlignment.Center;
@@ -3254,7 +3445,7 @@ namespace JarvisDesktop
         }
 
         private static void DrawFallbackCore(Graphics g, float cx, float cy, float d,
-            bool isSpeaking, float wave)
+            bool isSpeaking, float wave, bool isThinking)
         {
             RectangleF rect = new RectangleF(cx - d * 0.5F, cy - d * 0.5F, d, d);
             using (GraphicsPath path = new GraphicsPath())
@@ -3268,8 +3459,10 @@ namespace JarvisDesktop
                 }
             }
             int alpha = isSpeaking ? (int)(165 + 70 * wave) : 125;
-            using (Pen rim = new Pen(Color.FromArgb(alpha, 89, 208, 255), isSpeaking ? 3F : 2F))
-            using (Pen inner = new Pen(Color.FromArgb(alpha / 2, 116, 221, 255), 1F))
+            using (Pen rim = new Pen(isThinking ? Color.FromArgb(alpha, 75, 220, 145) :
+                Color.FromArgb(alpha, 89, 208, 255), isSpeaking ? 3F : 2F))
+            using (Pen inner = new Pen(isThinking ? Color.FromArgb(alpha / 2, 125, 235, 170) :
+                Color.FromArgb(alpha / 2, 116, 221, 255), 1F))
             {
                 g.DrawEllipse(rim, rect);
                 g.DrawEllipse(inner, cx - d * 0.455F, cy - d * 0.455F, d * 0.91F, d * 0.91F);
@@ -3297,11 +3490,6 @@ namespace JarvisDesktop
                 {
                     animationTimer.Stop();
                     animationTimer.Dispose();
-                }
-                if (soundMonitorTimer != null)
-                {
-                    soundMonitorTimer.Stop();
-                    soundMonitorTimer.Dispose();
                 }
                 if (glassCore != null)
                 {
