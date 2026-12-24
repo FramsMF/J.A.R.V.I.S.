@@ -270,6 +270,12 @@ namespace JarvisDesktop
 
         public static byte[] Record(int deviceId, Func<bool> stopRequested, int maximumSeconds, out int sampleRate)
         {
+            return Record(deviceId, stopRequested, maximumSeconds, out sampleRate, null);
+        }
+
+        public static byte[] Record(int deviceId, Func<bool> stopRequested, int maximumSeconds,
+            out int sampleRate, Action<double> levelCallback)
+        {
             // Большинство USB-камер поддерживает 48 кГц; при отказе драйвера пробуем 44,1 кГц.
             int[] rates = new int[] { 48000, 44100, 16000 };
             IntPtr input = IntPtr.Zero;
@@ -345,6 +351,10 @@ namespace JarvisDesktop
                         byte[] chunk = new byte[bytesRecorded];
                         Marshal.Copy(h.lpData, chunk, 0, bytesRecorded);
                         audio.Write(chunk, 0, chunk.Length);
+                        if (levelCallback != null)
+                        {
+                            try { levelCallback(GetRms(chunk)); } catch { }
+                        }
                         // Громкость сама по себе больше не запускает распознавание:
                         // музыка остаётся слышна микрофону, но её энергетические пики
                         // не должны автоматически считаться началом фразы.

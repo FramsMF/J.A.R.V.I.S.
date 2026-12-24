@@ -2052,7 +2052,9 @@ namespace JarvisDesktop
                                         pendingSoundSampleRate = capturedRate;
                                         waitingForSoundLabel = true;
                                     }
-                                    AddMessage("JARVIS", ambientEvent + " Что это было? Назови звук, и я сохраню этот аудиопример в локальную библиотеку.", AccentColor);
+                                    string soundQuestion = ambientEvent + " Что это было?";
+                                    AddMessage("JARVIS", soundQuestion + " Назови звук, и я сохраню этот аудиопример в локальную библиотеку.", AccentColor);
+                                    SpeakReply(soundQuestion);
                                     SetStatus("Жду название звука", true, false);
                                 }
                             }));
